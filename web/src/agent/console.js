@@ -14,10 +14,10 @@ const CLIENT_COLORS = {
 const clientColor = (name) => CLIENT_COLORS[name] || '#b9a6ff';
 
 const TABS = [
-  { id: 'chat', label: 'Any chat' },
+  { id: 'chat', label: 'Tout chat' },
   { id: 'claude', label: 'Claude' },
   { id: 'chatgpt', label: 'ChatGPT' },
-  { id: 'code', label: 'Code & agents' },
+  { id: 'code', label: 'Code et agents' },
 ];
 
 export function bootConsole(root) {
@@ -35,49 +35,49 @@ export function bootConsole(root) {
     h('div.orb-core', icon('sparkles', 30, 1.8)));
   const pill = h('div.pill');
   const primary = h('button.primary', { onclick: () => send(status.state === 'live' || status.state === 'starting' ? 'agent.stop' : 'agent.start', { reach: status.reach }) });
-  const reachSeg = segmented([['internet', 'globe', 'Over the internet'], ['local', 'laptop', 'This Mac only']],
+  const reachSeg = segmented([['internet', 'globe', 'Par Internet'], ['local', 'laptop', 'Ce Mac uniquement']],
     (v) => send('agent.settings', { reach: v }));
   const callout = h('div.callout');
   const hero = h('header.hero', orb,
-    h('h1', 'AI Access'),
-    h('p.lede', 'Let ChatGPT, Claude or any AI assistant see and run your home — through a private link that lives only as long as you want it to.'),
+    h('h1', 'Accès IA'),
+    h('p.lede', 'Laissez ChatGPT, Claude ou tout autre assistant IA voir et piloter votre maison — par un lien privé qui ne vit que le temps que vous voulez.'),
     pill, primary, reachSeg.el, callout);
 
   const urlText = h('span.url-text');
   const linkHint = h('p.hint');
   const chatActions = h('div.actions',
-    h('button.action', { onclick: (ev) => { copy(chatPrompt()); flash(ev.currentTarget, 'Copied'); } }, icon('chat', 16), h('span', 'Copy for a chat')),
-    h('button.action', { onclick: () => send('agent.open', { url: status.link }) }, icon('book', 16), h('span', 'Open the guide')));
+    h('button.action', { onclick: (ev) => { copy(chatPrompt()); flash(ev.currentTarget, 'Copié'); } }, icon('chat', 16), h('span', 'Copier pour un chat')),
+    h('button.action', { onclick: () => send('agent.open', { url: status.link }) }, icon('book', 16), h('span', 'Ouvrir le guide')));
   const linkCard = h('section.card.link-card',
-    h('div.card-head', h('span.card-title', icon('key', 15), 'Your private link'),
-      h('button.ghost', { title: 'Make a new link; the current one stops working', onclick: () => { send('agent.stop'); setTimeout(() => send('agent.start', { reach: status.reach }), 250); } }, icon('rotate', 13), 'New link')),
+    h('div.card-head', h('span.card-title', icon('key', 15), 'Votre lien privé'),
+      h('button.ghost', { title: 'Créer un nouveau lien ; l’actuel cessera de fonctionner', onclick: () => { send('agent.stop'); setTimeout(() => send('agent.start', { reach: status.reach }), 250); } }, icon('rotate', 13), 'Nouveau lien')),
     h('div.url', urlText, copyButton(() => status.link)),
     chatActions, linkHint);
 
   const tabBar = h('div.tabs');
   const tabBody = h('div.tab-body');
-  const connectCard = h('section.card', h('div.card-head', h('span.card-title', icon('link', 15), 'Connect an assistant')), tabBar, tabBody);
+  const connectCard = h('section.card', h('div.card-head', h('span.card-title', icon('link', 15), 'Connecter un assistant')), tabBar, tabBody);
 
   const controlToggle = toggle((v) => send('agent.settings', { control: v }));
   const editToggle = toggle((v) => send('agent.settings', { edit: v }));
-  const stopSeg = segmented([['1h', null, '1 hour'], ['8h', null, '8 hours'], ['never', null, 'Never']], (v) => send('agent.settings', { autoStop: v }));
+  const stopSeg = segmented([['1h', null, '1 heure'], ['8h', null, '8 heures'], ['never', null, 'Jamais']], (v) => send('agent.settings', { autoStop: v }));
   const permsCard = h('section.card',
-    h('div.card-head', h('span.card-title', icon('shield', 15), 'What it may do')),
-    row('sun', 'Lights, climate and scenes', 'Switch and dim lights, set air conditioners, run scenes', controlToggle.el),
-    row('box', 'Your 3D home', 'Rebuild rooms from photos, move furniture, add devices — always undoable', editToggle.el),
-    h('div.row.column', h('div.row-text', h('div.row-title', icon('clock', 15), 'Stop the link automatically')), stopSeg.el));
+    h('div.card-head', h('span.card-title', icon('shield', 15), 'Ce qu’il peut faire')),
+    row('sun', 'Lumières, climatisation et scènes', 'Allumer et faire varier les lumières, régler les climatiseurs, lancer des scènes', controlToggle.el),
+    row('box', 'Votre maison en 3D', 'Recréer des pièces d’après photos, déplacer des meubles, ajouter des appareils — toujours annulable', editToggle.el),
+    h('div.row.column', h('div.row-text', h('div.row-title', icon('clock', 15), 'Arrêter le lien automatiquement')), stopSeg.el));
 
   const feed = h('ul.feed');
-  const undo = h('button.ghost', { onclick: () => send('agent.undo') }, icon('undo', 13), 'Undo home edit');
-  const activityCard = h('section.card', h('div.card-head', h('span.card-title', icon('activity', 15), 'Activity'), undo), feed);
+  const undo = h('button.ghost', { onclick: () => send('agent.undo') }, icon('undo', 13), 'Annuler la modification');
+  const activityCard = h('section.card', h('div.card-head', h('span.card-title', icon('activity', 15), 'Activité'), undo), feed);
 
   const footer = h('footer.privacy',
-    h('div.privacy-title', icon('shield', 15), 'Private by design'),
+    h('div.privacy-title', icon('shield', 15), 'Privé par conception'),
     h('ul',
-      h('li', 'Runs on this Mac. No House Control server, no account, nothing stored anywhere else.'),
-      h('li', 'The link holds a 128-bit secret. Without it every address answers “not found”.'),
-      h('li', 'Stop ends it at once — the address itself stops existing. Each start makes a new one.'),
-      h('li', 'Device IDs and sign-ins never leave the Mac. Cloudflare only relays the encrypted connection.')));
+      h('li', 'Tout tourne sur ce Mac. Aucun serveur House Control, aucun compte, rien n’est stocké ailleurs.'),
+      h('li', 'Le lien contient un secret de 128 bits. Sans lui, chaque adresse répond « introuvable ».'),
+      h('li', 'Arrêter y met fin aussitôt — l’adresse elle-même cesse d’exister. Chaque démarrage en crée une nouvelle.'),
+      h('li', 'Les identifiants des appareils et les connexions ne quittent jamais le Mac. Cloudflare ne fait que relayer la connexion chiffrée.')));
 
   const page = h('div.agent', hero, linkCard, connectCard, permsCard, activityCard, footer);
   root.replaceChildren(page);
@@ -106,7 +106,7 @@ export function bootConsole(root) {
   }
 
   function copyButton(text) {
-    const b = h('button.copy', { title: 'Copy', onclick: () => { copy(text()); flash(b, 'Copied'); } }, icon('copy', 14), h('span', 'Copy'));
+    const b = h('button.copy', { title: 'Copier', onclick: () => { copy(text()); flash(b, 'Copié'); } }, icon('copy', 14), h('span', 'Copier'));
     return b;
   }
 
@@ -126,11 +126,11 @@ export function bootConsole(root) {
   }
 
   function chatPrompt() {
-    return `You can control my home with House Control. Open this private link and follow its instructions: ${status.link}\n\n`;
+    return `Tu peux piloter ma maison avec House Control. Ouvre ce lien privé et suis ses instructions : ${status.link}\n\n`;
   }
 
-  function codeBlock(text, label = 'Copy') {
-    const b = h('button.copy.small', { onclick: () => { copy(text); flash(b, 'Copied'); } }, icon('copy', 13), h('span', label));
+  function codeBlock(text, label = 'Copier') {
+    const b = h('button.copy.small', { onclick: () => { copy(text); flash(b, 'Copié'); } }, icon('copy', 13), h('span', label));
     return h('div.code', h('code', text), b);
   }
 
@@ -142,39 +142,39 @@ export function bootConsole(root) {
   function renderTab() {
     for (const b of tabBar.children) b.classList.toggle('on', b.dataset.id === tab);
     const live = status.state === 'live';
-    const mcp = live ? status.mcp : 'Start AI Access to get the address';
-    const link = live ? status.link : 'Start AI Access to get the link';
+    const mcp = live ? status.mcp : 'Démarrez l’accès IA pour obtenir l’adresse';
+    const link = live ? status.link : 'Démarrez l’accès IA pour obtenir le lien';
     let body;
     if (tab === 'chat') {
       body = [
-        h('p', 'Works with assistants that can open web pages: ChatGPT, Claude, Gemini, Perplexity, Grok.'),
-        steps(h('span', h('b', 'Copy for a chat'), ' above and paste it into a new conversation.'),
-          h('span', 'Add what you want: ', h('em', '“dim the living room to 30% and cool the bedroom to 22°”'), '.'),
-          h('span', 'The assistant reads the guide behind the link and opens the matching action links. Watch them land below.')),
-        h('p.muted', 'For photos of your rooms and edits to the 3D model, connect it as a connector (Claude, ChatGPT) instead — that needs more than opening links.'),
+        h('p', 'Fonctionne avec les assistants capables d’ouvrir des pages web : ChatGPT, Claude, Gemini, Perplexity, Grok.'),
+        steps(h('span', h('b', 'Copier pour un chat'), ' ci-dessus, puis collez-le dans une nouvelle conversation.'),
+          h('span', 'Ajoutez ce que vous voulez : ', h('em', '« baisse le salon à 30 % et rafraîchis la chambre à 22° »'), '.'),
+          h('span', 'L’assistant lit le guide derrière le lien et ouvre les liens d’action correspondants. Suivez leur arrivée ci-dessous.')),
+        h('p.muted', 'Pour envoyer des photos de vos pièces et modifier le modèle 3D, ajoutez-le plutôt comme connecteur (Claude, ChatGPT) — cela demande plus que d’ouvrir des liens.'),
       ];
     } else if (tab === 'claude') {
       body = [
-        steps(h('span', 'In Claude open ', h('b', 'Settings → Connectors → Add custom connector'), '.'),
-          h('span', 'Name it ', h('b', 'House Control'), ' and paste this address:')),
+        steps(h('span', 'Dans Claude, ouvrez ', h('b', 'Paramètres → Connecteurs → Ajouter un connecteur personnalisé'), '.'),
+          h('span', 'Nommez-le ', h('b', 'House Control'), ' et collez cette adresse :')),
         codeBlock(mcp),
-        steps(3, h('span', 'In a chat, turn it on from the tools menu and ask away — or attach photos: ', h('em', '“here is my living room, rebuild it in 3D”'), '.')),
+        steps(3, h('span', 'Dans une conversation, activez-le depuis le menu des outils et demandez ce que vous voulez — ou joignez des photos : ', h('em', '« voici mon salon, recrée-le en 3D »'), '.')),
       ];
     } else if (tab === 'chatgpt') {
       body = [
-        steps(h('span', 'In ChatGPT open ', h('b', 'Settings → Apps & Connectors → Advanced'), ' and turn on ', h('b', 'Developer mode'), '.'),
-          h('span', h('b', 'Create'), ' a connector named ', h('b', 'House Control'), ' with this MCP address and no authentication:')),
+        steps(h('span', 'Dans ChatGPT, ouvrez ', h('b', 'Paramètres → Applications et connecteurs → Avancé'), ' et activez le ', h('b', 'mode développeur'), '.'),
+          h('span', h('b', 'Créez'), ' un connecteur nommé ', h('b', 'House Control'), ' avec cette adresse MCP, sans authentification :')),
         codeBlock(mcp),
-        steps(3, h('span', 'In a chat choose Developer mode, add House Control, and talk to your home.')),
-        h('p.muted', 'No developer mode? “Copy for a chat” works in any ChatGPT conversation that can browse.'),
+        steps(3, h('span', 'Dans une conversation, choisissez le mode développeur, ajoutez House Control et parlez à votre maison.')),
+        h('p.muted', 'Pas de mode développeur ? « Copier pour un chat » fonctionne dans toute conversation ChatGPT qui peut naviguer sur le web.'),
       ];
     } else {
       body = [
         h('p', h('b', 'Claude Code')),
         codeBlock(live ? `claude mcp add --transport http house-control ${status.mcp}` : mcp),
-        h('p', h('b', 'Cursor, Windsurf, VS Code and other MCP clients')),
+        h('p', h('b', 'Cursor, Windsurf, VS Code et autres clients MCP')),
         codeBlock(live ? JSON.stringify({ mcpServers: { 'house-control': { url: status.mcp } } }) : mcp),
-        h('p', h('b', 'Any agent or script'), ' — plain HTTP with JSON. Tools: ', h('code.inline', 'GET …/api/tools'), ', run one: ', h('code.inline', 'POST …/api/<tool>'), ', OpenAPI: ', h('code.inline', '…/openapi.json'), '.'),
+        h('p', h('b', 'Tout agent ou script'), ' — du HTTP simple en JSON. Outils : ', h('code.inline', 'GET …/api/tools'), ', en lancer un : ', h('code.inline', 'POST …/api/<tool>'), ', OpenAPI : ', h('code.inline', '…/openapi.json'), '.'),
         codeBlock(link),
       ];
     }
@@ -185,14 +185,14 @@ export function bootConsole(root) {
 
   function ago(ms) {
     const s = Math.max(0, (Date.now() - ms) / 1000);
-    if (s < 45) return 'now';
+    if (s < 45) return 'à l’instant';
     if (s < 3600) return `${Math.round(s / 60)} min`;
-    return new Date(ms).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+    return new Date(ms).toLocaleTimeString('fr-FR', { hour: 'numeric', minute: '2-digit' });
   }
 
   function left(ms) {
     const m = Math.max(0, Math.round((ms - Date.now()) / 60000));
-    return m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min left` : `${m} min left`;
+    return m >= 60 ? `encore ${Math.floor(m / 60)} h ${m % 60} min` : `encore ${m} min`;
   }
 
   let shown = new Set();
@@ -203,8 +203,8 @@ export function bootConsole(root) {
     const visible = entries.filter((e, i) => !e.quiet || i === 0 || !entries[i - 1] || entries[i - 1].client !== e.client).slice(0, 40);
     if (!visible.length) {
       feed.replaceChildren(h('li.empty', icon('sparkles', 16), h('span', status.state === 'live'
-        ? 'Waiting for your assistant. What it reads and does shows up here, live.'
-        : 'Nothing yet. Start AI Access, give the link to an assistant, and watch it work here.')));
+        ? 'En attente de votre assistant. Ce qu’il lit et fait s’affiche ici, en direct.'
+        : 'Rien pour l’instant. Démarrez l’accès IA, donnez le lien à un assistant et regardez-le travailler ici.')));
       return;
     }
     feed.replaceChildren(...visible.map((e) => {
@@ -224,12 +224,12 @@ export function bootConsole(root) {
     const s = status.state;
     page.dataset.state = s;
     const label = {
-      off: 'Off', starting: status.reach === 'local' ? 'Starting…' : 'Opening a private tunnel…',
-      live: status.stopsAt ? `Live · ${left(status.stopsAt)}` : 'Live',
-      error: 'Stopped', setup: 'One-time setup',
+      off: 'Arrêté', starting: status.reach === 'local' ? 'Démarrage…' : 'Ouverture d’un tunnel privé…',
+      live: status.stopsAt ? `En ligne · ${left(status.stopsAt)}` : 'En ligne',
+      error: 'Arrêté', setup: 'Configuration initiale',
     }[s] || s;
-    pill.replaceChildren(h('i.dot'), h('span', label), ...(s === 'live' ? [h('span.pill-reach', status.reach === 'local' ? 'This Mac' : 'Internet')] : []));
-    primary.replaceChildren(...(s === 'live' ? [icon('stop', 15, 2.4), 'Stop AI Access'] : s === 'starting' ? [h('i.spinner'), 'Cancel'] : [icon('sparkles', 17, 2), 'Start AI Access']));
+    pill.replaceChildren(h('i.dot'), h('span', label), ...(s === 'live' ? [h('span.pill-reach', status.reach === 'local' ? 'Ce Mac' : 'Internet')] : []));
+    primary.replaceChildren(...(s === 'live' ? [icon('stop', 15, 2.4), 'Arrêter l’accès IA'] : s === 'starting' ? [h('i.spinner'), 'Annuler'] : [icon('sparkles', 17, 2), 'Démarrer l’accès IA']));
     primary.classList.toggle('stop', s === 'live' || s === 'starting');
     reachSeg.set(status.reach);
     reachSeg.el.classList.toggle('locked', s === 'live' || s === 'starting');
@@ -238,16 +238,16 @@ export function bootConsole(root) {
       const t = status.tunnel || {};
       callout.className = 'callout info';
       callout.replaceChildren(...[
-        h('div.callout-title', icon('download', 15), 'Get Cloudflare’s tunnel once'),
-        h('p', 'Over the internet, your Mac is reached through Cloudflare’s free quick tunnel (', h('code.inline', 'cloudflared'), ', about 20 MB, from Cloudflare’s GitHub). No Cloudflare account is needed.'),
+        h('div.callout-title', icon('download', 15), 'Installer une fois le tunnel de Cloudflare'),
+        h('p', 'Par Internet, votre Mac est joint via le tunnel rapide gratuit de Cloudflare (', h('code.inline', 'cloudflared'), ', environ 20 Mo, depuis le GitHub de Cloudflare). Aucun compte Cloudflare n’est nécessaire.'),
         t.error ? h('p.err', t.error) : null,
         h('div.callout-actions',
-          h('button.primary.small', { disabled: t.downloading || null, onclick: () => send('agent.install') }, t.downloading ? [h('i.spinner'), 'Downloading…'] : [icon('download', 14), 'Download']),
-          h('button.ghost', { onclick: () => send('agent.start', { reach: 'local' }) }, 'Use this Mac only')),
-        h('p.muted', 'Or in Terminal: ', h('code.inline', 'brew install cloudflared'))].filter(Boolean));
+          h('button.primary.small', { disabled: t.downloading || null, onclick: () => send('agent.install') }, t.downloading ? [h('i.spinner'), 'Téléchargement…'] : [icon('download', 14), 'Télécharger']),
+          h('button.ghost', { onclick: () => send('agent.start', { reach: 'local' }) }, 'Utiliser ce Mac uniquement')),
+        h('p.muted', 'Ou dans le Terminal : ', h('code.inline', 'brew install cloudflared'))].filter(Boolean));
     } else if (s === 'error') {
       callout.className = 'callout bad';
-      callout.replaceChildren(h('div.callout-title', icon('close', 15), 'AI Access stopped'), h('p', status.error || 'Something went wrong.'));
+      callout.replaceChildren(h('div.callout-title', icon('close', 15), 'Accès IA arrêté'), h('p', status.error || 'Un problème est survenu.'));
     } else {
       callout.className = 'callout hidden';
       callout.replaceChildren();
@@ -263,8 +263,8 @@ export function bootConsole(root) {
     }
     chatActions.firstChild.hidden = local;
     linkHint.replaceChildren(...(local
-      ? ['Only apps on this Mac can open it: Claude Code, Cursor, VS Code, LM Studio, your own scripts. See ', h('b', 'Code & agents'), ' below.']
-      : ['Paste it into any assistant with your request — ', h('em', '“turn off every light except the bedroom”'), '.']));
+      ? ['Seules les apps de ce Mac peuvent l’ouvrir : Claude Code, Cursor, VS Code, LM Studio, vos propres scripts. Voir ', h('b', 'Code et agents'), ' ci-dessous.']
+      : ['Collez-le dans n’importe quel assistant avec votre demande — ', h('em', '« éteins toutes les lumières sauf la chambre »'), '.']));
     if (s === 'live') {
       try {
         const u = new URL(status.link);
@@ -299,15 +299,15 @@ function fakeNative(update) {
         const base = s.reach === 'local' ? 'http://127.0.0.1:7419' : 'https://quiet-harbor-lamp-meadow.trycloudflare.com';
         const link = `${base}/k3VbQ9mX2pLr8tNw4yHc0A`;
         set({ state: 'live', link, mcp: `${link}/mcp`, startedAt: Date.now(), stopsAt: s.autoStop === 'never' ? null : Date.now() + (s.autoStop === '1h' ? 1 : 8) * 3600e3 });
-        log('House Control', 'Link is live');
+        log('House Control', 'Le lien est actif');
       }, 1600);
     } else if (type === 'agent.stop') {
-      if (s.state === 'live') log('House Control', 'Stopped — the link no longer works');
+      if (s.state === 'live') log('House Control', 'Arrêté — le lien ne fonctionne plus');
       set({ state: 'off', link: null, mcp: null });
     } else if (type === 'agent.settings') {
       set(Object.fromEntries(Object.entries(payload).filter(([, v]) => v != null)));
     } else if (type === 'agent.undo') {
-      log('House Control', 'Undid the last floor plan change');
+      log('House Control', 'Dernière modification du plan annulée');
       set({ canUndo: false });
     } else if (type === 'agent.open') {
       window.open(payload.url, '_blank');

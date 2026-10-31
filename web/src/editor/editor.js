@@ -10,6 +10,7 @@ import { h, clamp } from '../ui/dom.js';
 import { icon } from '../ui/icons.js';
 import { isNative, isPhone, call, post, haptic, incoming } from '../bridge.js';
 import { createConnections } from './connections.js';
+import { label, options, compte, virgule, FLOOR_LABEL, LIGHT_LABEL, WALL_LABEL, OPENING_LABEL, SCENE_ICON_LABEL, FURNITURE_LABEL } from '../libelles.js';
 
 const SVG = 'http://www.w3.org/2000/svg';
 const sv = (tag, attrs = {}, ...kids) => {
@@ -20,13 +21,17 @@ const sv = (tag, attrs = {}, ...kids) => {
 };
 
 const KEYS = { room: 'rooms', light: 'lights', ac: 'acs', furniture: 'furniture', opening: 'openings', scene: 'scenes' };
-const TITLES = { room: 'Rooms', light: 'Lights', ac: 'Air conditioners', furniture: 'Furniture', opening: 'Doors & windows', scene: 'Scenes' };
+const TITLES = { room: 'Pièces', light: 'Lumières', ac: 'Climatiseurs', furniture: 'Meubles', opening: 'Portes et fenêtres', scene: 'Scènes' };
+const ADD_TITLES = {
+  room: 'Ajouter une pièce', light: 'Ajouter une lumière', ac: 'Ajouter un climatiseur',
+  furniture: 'Ajouter un meuble', opening: 'Ajouter une porte ou une fenêtre', scene: 'Ajouter une scène',
+};
 const FLOOR_FILL = { oak: '#4a3d2e', walnut: '#3c2f28', tile: '#39424b', stone: '#30353c' };
 const WALLS = ['north', 'east', 'south', 'west'];
 const SCENE_ICONS = ['sun', 'sofa', 'film', 'moon', 'door', 'table', 'bed', 'tv', 'sparkles'];
 const REGIONS = [
-  ['eu', 'Central Europe'], ['eu-w', 'Western Europe'], ['us', 'Western America'], ['us-e', 'Eastern America'],
-  ['cn', 'China'], ['in', 'India'], ['sg', 'Singapore'],
+  ['eu', 'Europe centrale'], ['eu-w', 'Europe de l’Ouest'], ['us', 'Amérique (Ouest)'], ['us-e', 'Amérique (Est)'],
+  ['cn', 'Chine'], ['in', 'Inde'], ['sg', 'Singapour'],
 ];
 
 const round = (v, step = 0.05) => Math.round(v / step) * step;
@@ -71,12 +76,12 @@ export async function bootEditor(root) {
 
   /* ---------- layout ---------- */
 
-  const nameInput = h('input.title-input', { value: doc.name || 'Home', spellcheck: 'false', 'aria-label': 'Home name' });
+  const nameInput = h('input.title-input', { value: doc.name || 'Maison', spellcheck: 'false', 'aria-label': 'Nom de la maison' });
   nameInput.addEventListener('input', () => { snapshot('name'); doc.name = nameInput.value; touch({ inspector: sel.kind === 'home' }); });
   const status = h('div.status');
-  const saveBtn = h('button.btn.primary', { onclick: save }, icon('check', 15, 2.4), 'Save & apply');
-  const hint = h('div.hint', isPhone ? 'Tap to select · drag what is selected · pinch to zoom'
-    : 'Drag rooms, lamps and furniture · drag a room’s corner to resize · everything snaps to 5 cm');
+  const saveBtn = h('button.btn.primary', { onclick: save }, icon('check', 15, 2.4), 'Enregistrer et appliquer');
+  const hint = h('div.hint', isPhone ? 'Touchez pour sélectionner · faites glisser la sélection · pincez pour zoomer'
+    : 'Faites glisser pièces, lampes et meubles · tirez le coin d’une pièce pour la redimensionner · tout s’aligne sur 5 cm');
   const toastEl = h('div.toast');
 
   const sidebar = h('aside.side');
@@ -90,10 +95,10 @@ export async function bootEditor(root) {
     h('header.bar',
       h('div.bar-title', icon('home', 17), nameInput),
       h('div.bar-actions',
-        h('button.btn', { title: 'Undo (⌘Z)', onclick: () => stepHistory(undo, redo) }, 'Undo'),
-        h('button.btn', { title: 'Redo (⇧⌘Z)', onclick: () => stepHistory(redo, undo) }, 'Redo'),
-        h('button.btn', { onclick: importPlan }, 'Import…'),
-        h('button.btn', { onclick: exportPlan }, 'Export…'),
+        h('button.btn', { title: 'Annuler (⌘Z)', onclick: () => stepHistory(undo, redo) }, 'Annuler'),
+        h('button.btn', { title: 'Rétablir (⇧⌘Z)', onclick: () => stepHistory(redo, undo) }, 'Rétablir'),
+        h('button.btn', { onclick: importPlan }, 'Importer…'),
+        h('button.btn', { onclick: exportPlan }, 'Exporter…'),
         saveBtn)),
     sidebar,
     h('main.canvas', plan, hint),
@@ -155,8 +160,8 @@ export async function bootEditor(root) {
       valid = normalize(structuredClone(doc));
       const linked = [...doc.lights, ...doc.acs].filter(isLinked).length;
       status.className = 'status';
-      status.replaceChildren(h('span.ok', '●'), ` ${doc.rooms.length} rooms · ${doc.lights.length} lights · ${doc.acs.length} ACs · `,
-        `${linked} linked to real devices`, dirty ? h('span.dirty', ' · unsaved changes') : '');
+      status.replaceChildren(h('span.ok', '●'), ` ${compte(doc.rooms.length, 'pièce')} · ${compte(doc.lights.length, 'lumière')} · ${compte(doc.acs.length, 'clim')} · `,
+        `${linked} relié${linked > 1 ? 's' : ''} à de vrais appareils`, dirty ? h('span.dirty', ' · modifications non enregistrées') : '');
     } catch (e) {
       valid = null;
       status.className = 'status bad';
@@ -180,7 +185,7 @@ export async function bootEditor(root) {
   }
 
   function buildPreview() {
-    previewToggle.replaceChildren(icon(previewLights ? 'bright' : 'moon', 14), previewLights ? 'Lights on' : 'Lights off');
+    previewToggle.replaceChildren(icon(previewLights ? 'bright' : 'moon', 14), previewLights ? 'Lumières allumées' : 'Lumières éteintes');
     if (!valid) return;
     if (isPhone && !phone.show3D) { world?.dispose(); world = null; previewHost.replaceChildren(); return; }
     world?.dispose();
@@ -208,12 +213,12 @@ export async function bootEditor(root) {
   /* ---------- sidebar ---------- */
 
   function rowLabel(kind, item) {
-    if (kind === 'room') return [item.name || item.id, `${fix(item.rect[2])} × ${fix(item.rect[3])} m`];
-    if (kind === 'light') return [item.name || item.id, `${roomName(item.room)} · ${item.type}`];
-    if (kind === 'ac') return [item.name || item.id, `${roomName(item.room)} · ${item.wall} wall`];
-    if (kind === 'furniture') return [item.type, roomName(roomAt(item.pos)?.id) || '—'];
-    if (kind === 'opening') return [item.type || 'door', `${fix(Math.hypot(item.to[0] - item.from[0], item.to[1] - item.from[1]))} m`];
-    return [item.name || item.id, `${Object.keys(item.lights || {}).length} rules`];
+    if (kind === 'room') return [item.name || item.id, `${virgule(fix(item.rect[2]))} × ${virgule(fix(item.rect[3]))} m`];
+    if (kind === 'light') return [item.name || item.id, `${roomName(item.room)} · ${label(LIGHT_LABEL, item.type)}`];
+    if (kind === 'ac') return [item.name || item.id, `${roomName(item.room)} · mur ${String(label(WALL_LABEL, item.wall)).toLowerCase()}`];
+    if (kind === 'furniture') return [label(FURNITURE_LABEL, item.type), roomName(roomAt(item.pos)?.id) || '—'];
+    if (kind === 'opening') return [label(OPENING_LABEL, item.type || 'door'), `${virgule(fix(Math.hypot(item.to[0] - item.from[0], item.to[1] - item.from[1])))} m`];
+    return [item.name || item.id, compte(Object.keys(item.lights || {}).length, 'règle')];
   }
 
   const roomName = (id) => doc.rooms.find((r) => r.id === id)?.name || id || '';
@@ -221,21 +226,21 @@ export async function bootEditor(root) {
 
   function renderSidebar() {
     const nodes = [h(`button.row.home-row${sel.kind === 'home' ? '.active' : ''}`, { onclick: () => select({ kind: 'home' }) },
-      icon('home', 15), h('span.row-name', 'Home settings')),
+      icon('home', 15), h('span.row-name', 'Réglages de la maison')),
     links.sidebarRow(sel.kind === 'connections' || sel.kind === 'service', () => select({ kind: 'connections' }))];
     for (const kind of Object.keys(KEYS)) {
       const items = doc[KEYS[kind]];
       nodes.push(h('div.group',
         h('span', `${TITLES[kind]}`), h('span.n', items.length),
-        h('button.add', { title: `Add to ${TITLES[kind].toLowerCase()}`, 'aria-label': `Add ${kind}`, onclick: () => add(kind) }, icon('plus', 14, 2.4))));
+        h('button.add', { title: ADD_TITLES[kind], 'aria-label': ADD_TITLES[kind], onclick: () => add(kind) }, icon('plus', 14, 2.4))));
       items.forEach((item, index) => {
         const [name, sub] = rowLabel(kind, item);
         const active = sel.kind === kind && sel.index === index;
         nodes.push(h(`div.row${active ? '.active' : ''}`, { role: 'button', tabindex: 0, onclick: () => select({ kind, index }) },
           h('span.row-name', name),
-          isLinked(item) ? h('span.linked', { title: 'Linked to a real device' }, icon('link', 12, 2.2)) : null,
+          isLinked(item) ? h('span.linked', { title: 'Relié à un vrai appareil' }, icon('link', 12, 2.2)) : null,
           h('span.row-sub', sub),
-          h('button.del', { title: 'Remove', 'aria-label': `Remove ${name}`, onclick: (e) => { e.stopPropagation(); remove(kind, index); } }, icon('close', 13, 2.4))));
+          h('button.del', { title: 'Supprimer', 'aria-label': `Supprimer ${name}`, onclick: (e) => { e.stopPropagation(); remove(kind, index); } }, icon('close', 13, 2.4))));
       });
     }
     const top = sidebar.scrollTop;
@@ -257,21 +262,21 @@ export async function bootEditor(root) {
     if (kind === 'room') {
       const maxX = Math.max(0, ...doc.rooms.map((r) => r.rect[0] + r.rect[2]));
       const minZ = Math.min(...doc.rooms.map((r) => r.rect[1]), 0);
-      list.push({ id: uniqueId('room'), name: 'New room', rect: [fix(maxX), fix(doc.rooms.length ? minZ : 0), 3, 3], floor: 'oak' });
+      list.push({ id: uniqueId('room'), name: 'Nouvelle pièce', rect: [fix(maxX), fix(doc.rooms.length ? minZ : 0), 3, 3], floor: 'oak' });
     } else if (kind === 'light') {
-      if (!room) return toast('Add a room first', true);
-      list.push({ id: uniqueId(`${room.id}.light`), name: 'New light', room: room.id, type: 'ceiling', pos: freeSpot(room, center), capabilities: [] });
+      if (!room) return toast('Ajoutez d’abord une pièce', true);
+      list.push({ id: uniqueId(`${room.id}.light`), name: 'Nouvelle lumière', room: room.id, type: 'ceiling', pos: freeSpot(room, center), capabilities: [] });
     } else if (kind === 'ac') {
-      if (!room) return toast('Add a room first', true);
-      list.push({ id: uniqueId(`${room.id}.ac`), name: `${room.name} AC`, room: room.id, wall: 'north', pos: [center[0], room.rect[1]], y: 2.2 });
+      if (!room) return toast('Ajoutez d’abord une pièce', true);
+      list.push({ id: uniqueId(`${room.id}.ac`), name: `Clim ${room.name}`, room: room.id, wall: 'north', pos: [center[0], room.rect[1]], y: 2.2 });
     } else if (kind === 'furniture') {
       list.push({ type: 'sofa', pos: center, rot: 0 });
     } else if (kind === 'opening') {
-      if (!room) return toast('Add a room first', true);
+      if (!room) return toast('Ajoutez d’abord une pièce', true);
       const z = room.rect[1] + room.rect[3];
       list.push({ type: 'door', from: [fix(center[0] - 0.45), fix(z)], to: [fix(center[0] + 0.45), fix(z)] });
     } else if (kind === 'scene') {
-      list.push({ id: uniqueId('scene'), name: 'New scene', icon: 'sparkles', lights: { '*': { on: false } } });
+      list.push({ id: uniqueId('scene'), name: 'Nouvelle scène', icon: 'sparkles', lights: { '*': { on: false } } });
     }
     sel = { kind, index: list.length - 1 };
     touch();
@@ -341,7 +346,7 @@ export async function bootEditor(root) {
       const g = sv('g', { class: `p-room${isSel('room', i) ? ' sel' : ''}`, 'data-kind': 'room', 'data-index': i },
         sv('rect', { x, y: z, width: w, height: d, fill: FLOOR_FILL[r.floor] || FLOOR_FILL.oak }),
         sv('text', { x: x + w / 2, y: z + d / 2 - 0.02, class: 'p-label' }, document.createTextNode(r.name || r.id)),
-        sv('text', { x: x + w / 2, y: z + d / 2 + 0.3, class: 'p-dim' }, document.createTextNode(`${fix(w)} × ${fix(d)}`)));
+        sv('text', { x: x + w / 2, y: z + d / 2 + 0.3, class: 'p-dim' }, document.createTextNode(`${virgule(fix(w))} × ${virgule(fix(d))}`)));
       kids.push(g);
     });
 
@@ -552,42 +557,42 @@ export async function bootEditor(root) {
       : h('div.insp-head', h('h2', title), sub ? h('span', sub) : null));
 
     if (kind === 'home') {
-      head('Home', 'Global settings of this plan');
+      head('Maison', 'Réglages généraux de ce plan');
       doc.camera ||= { azimuth: 34, elevation: 47 };
-      if (isPhone) nodes.push(section('Real devices', links.sidebarRow(false, () => select({ kind: 'connections' }))));
-      nodes.push(section('Building',
-        row(bind('Wall height, m', number(0.1), { ...prop(doc, 'wallHeight', 2.6), parse: parseNum }),
-          bind('Inner walls shown, m', number(0.05), { ...prop(doc, 'interiorWallHeight', 1.25), parse: parseNum })),
-        bind('Outdoor temperature, °C', number(1), { ...prop(doc, 'outdoorTemp', 27), parse: parseNum })),
-      section('Default camera',
-        row(bind('Azimuth, °', number(1), { ...prop(doc.camera, 'azimuth', 34), parse: parseNum }),
-          bind('Elevation, °', number(1), { ...prop(doc.camera, 'elevation', 47), parse: parseNum })),
-        h('p.note', 'Walls facing the camera are cut away, so the azimuth decides which side of the home is open.')),
-      section('How it works',
+      if (isPhone) nodes.push(section('Appareils réels', links.sidebarRow(false, () => select({ kind: 'connections' }))));
+      nodes.push(section('Bâtiment',
+        row(bind('Hauteur des murs (m)', number(0.1), { ...prop(doc, 'wallHeight', 2.6), parse: parseNum }),
+          bind('Murs intérieurs affichés (m)', number(0.05), { ...prop(doc, 'interiorWallHeight', 1.25), parse: parseNum })),
+        bind('Température extérieure (°C)', number(1), { ...prop(doc, 'outdoorTemp', 27), parse: parseNum })),
+      section('Caméra par défaut',
+        row(bind('Azimut (°)', number(1), { ...prop(doc.camera, 'azimuth', 34), parse: parseNum }),
+          bind('Élévation (°)', number(1), { ...prop(doc.camera, 'elevation', 47), parse: parseNum })),
+        h('p.note', 'Les murs face à la caméra sont coupés : l’azimut décide donc quel côté de la maison est ouvert.')),
+      section('Fonctionnement',
         h('p.note', isPhone
-          ? 'Tap anything on the plan, or find it under Items, to edit it. “Save” keeps the plan on this iPhone and sends it to your paired computer. Coordinates are metres: x grows to the right (east), z grows downwards (south).'
-          : 'Pick anything on the plan or in the list to edit it. “Save & apply” writes the plan to disk and reloads the menu bar panel. Coordinates are metres: x grows to the right (east), z grows downwards (south).')));
+          ? 'Touchez un élément du plan, ou trouvez-le dans Éléments, pour le modifier. « Enregistrer » garde le plan sur cet iPhone et l’envoie à l’ordinateur jumelé. Les coordonnées sont en mètres : x augmente vers la droite (est), z vers le bas (sud).'
+          : 'Choisissez un élément sur le plan ou dans la liste pour le modifier. « Enregistrer et appliquer » écrit le plan sur le disque et recharge le panneau de la barre des menus. Les coordonnées sont en mètres : x augmente vers la droite (est), z vers le bas (sud).')));
     } else if (kind === 'connections') {
-      head('Connections', 'Where your real lamps and air conditioners live');
-      if (isPhone) nodes.push(h('button.back-link', { onclick: () => select({ kind: 'home' }) }, icon('back', 14, 2.2), 'Home'));
+      head('Connexions', 'Là où se trouvent vos vraies lampes et vos climatiseurs');
+      if (isPhone) nodes.push(h('button.back-link', { onclick: () => select({ kind: 'home' }) }, icon('back', 14, 2.2), 'Maison'));
       nodes.push(...links.overview());
     } else if (kind === 'service') {
-      nodes.push(h('button.back-link', { onclick: () => { links.stopPairing(); select({ kind: 'connections' }); } }, icon('back', 14, 2.2), 'Connections'));
+      nodes.push(h('button.back-link', { onclick: () => { links.stopPairing(); select({ kind: 'connections' }); } }, icon('back', 14, 2.2), 'Connexions'));
       nodes.push(h('div.insp-head.svc-head', links.tile(sel.service, 40),
         h('div', h('h2', links.title(sel.service)), h('span', links.blurb(sel.service)))));
       nodes.push(...[links.detail(sel.service, tuyaPanel)].flat());
     } else if (!item) {
-      head('Nothing selected');
-      if (isPhone) nodes.push(h('p.note', 'Tap a room, a lamp or anything else on the plan.'));
+      head('Aucune sélection');
+      if (isPhone) nodes.push(h('p.note', 'Touchez une pièce, une lampe ou tout autre élément du plan.'));
     } else if (kind === 'room') {
       head(item.name || item.id, `id: ${item.id}`);
-      nodes.push(section('Room',
-        bind('Name', text(), prop(item, 'name', '')),
-        bind('Floor', choice(FLOOR_KINDS), { ...prop(item, 'floor', 'oak'), event: 'change' })),
-      section('Position & size, m',
+      nodes.push(section('Pièce',
+        bind('Nom', text(), prop(item, 'name', '')),
+        bind('Sol', choice(options(FLOOR_LABEL, FLOOR_KINDS)), { ...prop(item, 'floor', 'oak'), event: 'change' })),
+      section('Position et taille (m)',
         row(bind('X', number(0.1), { ...at(item, 'rect', 0), parse: parseNum }), bind('Z', number(0.1), { ...at(item, 'rect', 1), parse: parseNum })),
-        row(bind('Width', number(0.1), { ...at(item, 'rect', 2), parse: parseNum }), bind('Depth', number(0.1), { ...at(item, 'rect', 3), parse: parseNum })),
-        h('p.note', 'Rooms that share an edge get an interior wall there. Add a door or an “open” gap to connect them.')));
+        row(bind('Largeur', number(0.1), { ...at(item, 'rect', 2), parse: parseNum }), bind('Profondeur', number(0.1), { ...at(item, 'rect', 3), parse: parseNum })),
+        h('p.note', 'Les pièces qui se touchent ont un mur intérieur à cet endroit. Ajoutez une porte ou un passage « ouvert » pour les relier.')));
     } else if (kind === 'light') {
       head(item.name || item.id, `id: ${item.id}`);
       item.capabilities ||= [];
@@ -595,57 +600,57 @@ export async function bootEditor(root) {
         get: () => item.capabilities.includes(name),
         set: (on) => { item.capabilities = item.capabilities.filter((c) => c !== name); if (on) item.capabilities.push(name); },
       });
-      nodes.push(section('Light',
-        bind('Name', text(), prop(item, 'name', '')),
-        row(bind('Room', choice(doc.rooms.map((r) => [r.id, r.name || r.id])), { ...prop(item, 'room'), event: 'change' }),
-          bind('Fixture', choice(LIGHT_KINDS), { ...prop(item, 'type'), event: 'change' }))),
-      section('Position, m',
+      nodes.push(section('Lumière',
+        bind('Nom', text(), prop(item, 'name', '')),
+        row(bind('Pièce', choice(doc.rooms.map((r) => [r.id, r.name || r.id])), { ...prop(item, 'room'), event: 'change' }),
+          bind('Luminaire', choice(options(LIGHT_LABEL, LIGHT_KINDS)), { ...prop(item, 'type'), event: 'change' }))),
+      section('Position (m)',
         row(bind('X', number(), { ...at(item, 'pos', 0), parse: parseNum }), bind('Z', number(), { ...at(item, 'pos', 1), parse: parseNum })),
-        row(bind('Height (auto if empty)', number(), { ...optional(item, 'y'), parse: optNum }),
-          bind('Rotation, °', number(15), { ...prop(item, 'rot', 0), parse: parseNum })),
-        item.type === 'strip' ? bind('Strip length, m', number(0.1), { ...prop(item, 'length', 1), parse: parseNum }) : null),
-      section('What it can do',
+        row(bind('Hauteur (auto si vide)', number(), { ...optional(item, 'y'), parse: optNum }),
+          bind('Rotation (°)', number(15), { ...prop(item, 'rot', 0), parse: parseNum })),
+        item.type === 'strip' ? bind('Longueur du ruban (m)', number(0.1), { ...prop(item, 'length', 1), parse: parseNum }) : null),
+      section('Ce qu’elle sait faire',
         h('div.checks',
-          bind('Dimming', h('input', { type: 'checkbox' }), { ...cap('brightness'), event: 'change' }),
-          bind('White temperature', h('input', { type: 'checkbox' }), { ...cap('temp'), event: 'change' }),
-          bind('Colour', h('input', { type: 'checkbox' }), { ...cap('color'), event: 'change' })),
-        h('p.note', 'Leave all three off for a lamp on a plain smart plug: it is then a simple on/off switch.')),
+          bind('Variation', h('input', { type: 'checkbox' }), { ...cap('brightness'), event: 'change' }),
+          bind('Température du blanc', h('input', { type: 'checkbox' }), { ...cap('temp'), event: 'change' }),
+          bind('Couleur', h('input', { type: 'checkbox' }), { ...cap('color'), event: 'change' })),
+        h('p.note', 'Laissez les trois décochés pour une lampe sur une simple prise connectée : elle devient alors un interrupteur marche/arrêt.')),
       links.deviceSection(item, 'light', linkHooks));
     } else if (kind === 'ac') {
       head(item.name || item.id, `id: ${item.id}`);
-      nodes.push(section('Air conditioner',
-        bind('Name', text(), prop(item, 'name', '')),
-        row(bind('Room', choice(doc.rooms.map((r) => [r.id, r.name || r.id])), { ...prop(item, 'room'), event: 'change' }),
-          bind('Mounted on wall', choice(WALLS), { ...prop(item, 'wall', 'north'), event: 'change' }))),
-      section('Position, m',
+      nodes.push(section('Climatiseur',
+        bind('Nom', text(), prop(item, 'name', '')),
+        row(bind('Pièce', choice(doc.rooms.map((r) => [r.id, r.name || r.id])), { ...prop(item, 'room'), event: 'change' }),
+          bind('Fixé au mur', choice(options(WALL_LABEL, WALLS)), { ...prop(item, 'wall', 'north'), event: 'change' }))),
+      section('Position (m)',
         row(bind('X', number(), { ...at(item, 'pos', 0), parse: parseNum }), bind('Z', number(), { ...at(item, 'pos', 1), parse: parseNum })),
-        row(bind('Height', number(), { ...prop(item, 'y', 2.2), parse: parseNum }),
+        row(bind('Hauteur', number(), { ...prop(item, 'y', 2.2), parse: parseNum }),
           bind('Min / max °C', text(), {
             get: () => `${item.min ?? 16}-${item.max ?? 30}`,
             set: ([a, b]) => { item.min = a; item.max = b; },
             parse: (v) => { const m = /^(\d+)\s*-\s*(\d+)$/.exec(v.trim()); return m && +m[1] < +m[2] ? [+m[1], +m[2]] : undefined; },
           })),
-        h('p.note', 'Dragging the unit on the plan snaps it to the nearest wall of its room.')),
+        h('p.note', 'Déplacé sur le plan, l’appareil se colle au mur le plus proche de sa pièce.')),
       links.deviceSection(item, 'ac', linkHooks),
       links.sensorSection(item, linkHooks));
     } else if (kind === 'furniture') {
-      head(item.type, 'Decoration only');
-      nodes.push(section('Furniture',
-        bind('Type', choice(FURNITURE_TYPES), { ...prop(item, 'type'), event: 'change' }),
+      head(label(FURNITURE_LABEL, item.type), 'Décoration uniquement');
+      nodes.push(section('Meuble',
+        bind('Type', choice(options(FURNITURE_LABEL, FURNITURE_TYPES)), { ...prop(item, 'type'), event: 'change' }),
         row(bind('X', number(), { ...at(item, 'pos', 0), parse: parseNum }), bind('Z', number(), { ...at(item, 'pos', 1), parse: parseNum })),
-        row(bind('Rotation, °', number(15), { ...prop(item, 'rot', 0), parse: parseNum }),
-          bind('Width, m', number(0.1), { ...optional(item, 'width'), parse: optNum })),
-        bind('Colour (hex, optional)', text(), optional(item, 'color')),
-        h('p.note', 'The short line on the plan marks the front. Rotation 0° faces south (towards the bottom of the plan).')));
+        row(bind('Rotation (°)', number(15), { ...prop(item, 'rot', 0), parse: parseNum }),
+          bind('Largeur (m)', number(0.1), { ...optional(item, 'width'), parse: optNum })),
+        bind('Couleur (hex, facultatif)', text(), optional(item, 'color')),
+        h('p.note', 'Le petit trait sur le plan marque l’avant. À 0°, le meuble regarde vers le sud (vers le bas du plan).')));
     } else if (kind === 'opening') {
-      head(item.type || 'door', 'A gap or a window in a wall');
-      nodes.push(section('Opening',
-        bind('Type', choice([['door', 'Door'], ['open', 'Open passage'], ['window', 'Window']]), { ...prop(item, 'type', 'door'), event: 'change' }),
-        row(bind('From X', number(), { ...at(item, 'from', 0), parse: parseNum }), bind('From Z', number(), { ...at(item, 'from', 1), parse: parseNum })),
-        row(bind('To X', number(), { ...at(item, 'to', 0), parse: parseNum }), bind('To Z', number(), { ...at(item, 'to', 1), parse: parseNum })),
-        item.type === 'window' ? row(bind('Sill, m', number(), { ...prop(item, 'sill', 0.85), parse: parseNum }),
-          bind('Head, m', number(), { ...prop(item, 'head', 2.1), parse: parseNum })) : null,
-        h('p.note', 'Both points must lie on the same wall line (same X or same Z). Windows only show on the far walls; the walls facing the camera are cut away.')));
+      head(label(OPENING_LABEL, item.type || 'door'), 'Une ouverture ou une fenêtre dans un mur');
+      nodes.push(section('Ouverture',
+        bind('Type', choice(options(OPENING_LABEL, ['door', 'open', 'window'])), { ...prop(item, 'type', 'door'), event: 'change' }),
+        row(bind('Début X', number(), { ...at(item, 'from', 0), parse: parseNum }), bind('Début Z', number(), { ...at(item, 'from', 1), parse: parseNum })),
+        row(bind('Fin X', number(), { ...at(item, 'to', 0), parse: parseNum }), bind('Fin Z', number(), { ...at(item, 'to', 1), parse: parseNum })),
+        item.type === 'window' ? row(bind('Allège (m)', number(), { ...prop(item, 'sill', 0.85), parse: parseNum }),
+          bind('Linteau (m)', number(), { ...prop(item, 'head', 2.1), parse: parseNum })) : null,
+        h('p.note', 'Les deux points doivent être sur la même ligne de mur (même X ou même Z). Les fenêtres n’apparaissent que sur les murs du fond : ceux face à la caméra sont coupés.')));
     } else if (kind === 'scene') {
       head(item.name || item.id, `id: ${item.id}`);
       item.lights ||= {};
@@ -656,15 +661,15 @@ export async function bootEditor(root) {
           else item.lights[id] = { ...(item.lights[id] || {}), on: v === 'on' };
         },
       });
-      const tri = () => choice([['', 'Leave as is'], ['on', 'On'], ['off', 'Off']]);
-      nodes.push(section('Scene',
-        row(bind('Name', text(), prop(item, 'name', '')), bind('Icon', choice(SCENE_ICONS), { ...prop(item, 'icon', 'sun'), event: 'change' }))),
-      section('Lights',
-        bind('All lights (default)', tri(), { ...rule('*'), event: 'change' }),
+      const tri = () => choice([['', 'Ne pas changer'], ['on', 'Allumée'], ['off', 'Éteinte']]);
+      nodes.push(section('Scène',
+        row(bind('Nom', text(), prop(item, 'name', '')), bind('Icône', choice(options(SCENE_ICON_LABEL, SCENE_ICONS)), { ...prop(item, 'icon', 'sun'), event: 'change' }))),
+      section('Lumières',
+        bind('Toutes les lumières (par défaut)', tri(), { ...rule('*'), event: 'change' }),
         doc.lights.map((l) => bind(`${l.name} · ${roomName(l.room)}`, tri(), { ...rule(l.id), event: 'change' })),
-        h('p.note', 'Brightness, temperature and colour per light are kept from the plan file; edit them there for fine control.')),
-      section('Air conditioners',
-        bind('All ACs', choice([['', 'Leave as is'], ['off', 'Turn off'], ['on', 'Turn on']]), {
+        h('p.note', 'La luminosité, la température et la couleur de chaque lumière viennent du fichier du plan : modifiez-les là pour un réglage fin.')),
+      section('Climatiseurs',
+        bind('Toutes les clims', choice([['', 'Ne pas changer'], ['off', 'Éteindre'], ['on', 'Allumer']]), {
           get: () => (item.acs?.['*']?.on === true ? 'on' : item.acs?.['*']?.on === false ? 'off' : ''),
           set: (v) => { item.acs ||= {}; if (v === '') delete item.acs['*']; else item.acs['*'] = { on: v === 'on' }; },
           event: 'change',
@@ -707,55 +712,55 @@ export async function bootEditor(root) {
   }
 
   function deviceList() {
-    if (tuya.busy) return h('p.note', 'Talking to Smart Life…');
+    if (tuya.busy) return h('p.note', 'Connexion à Smart Life…');
     if (tuya.error) return h('p.note.bad', tuya.error);
     if (!tuya.devices) return null;
-    if (!tuya.devices.length) return h('p.note.bad', 'Connected, but this account has no devices yet.');
+    if (!tuya.devices.length) return h('p.note.bad', 'Connecté, mais ce compte n’a encore aucun appareil.');
     const used = new Map([...doc.lights, ...doc.acs].filter((d) => d.tuya?.deviceId).map((d) => [d.tuya.deviceId, d.name]));
-    return h('div.devices-list', h('h3', `${tuya.devices.length} devices in your account`), tuya.devices.map((d) => h('div.device',
+    return h('div.devices-list', h('h3', `${compte(tuya.devices.length, 'appareil')} dans votre compte`), tuya.devices.map((d) => h('div.device',
       h(`span.dot${d.online ? '.on' : ''}`),
-      h('div', h('b', d.name), h('span', `${d.product || d.category || 'device'} · ${d.codes.join(', ') || 'no functions reported'}`)),
+      h('div', h('b', d.name), h('span', `${d.product || d.category || 'appareil'} · ${d.codes.join(', ') || 'aucune fonction signalée'}`)),
       used.has(d.id) ? h('span.pill.on', used.get(d.id)) : null)));
   }
 
   function tuyaPanel() {
     const nodes = [];
-    if (!isNative) nodes.push(h('p.note.bad', 'Connecting works inside the House Control app (this is the browser preview).'));
+    if (!isNative) nodes.push(h('p.note.bad', 'La connexion fonctionne dans l’app House Control (ceci est l’aperçu dans le navigateur).'));
 
     if (tuya.account.connected) {
-      nodes.push(section('Smart Life account',
-        h('div.device', h('span.dot.on'), h('div', h('b', tuya.account.account || 'Signed in'), h('span', `User Code ${tuya.account.userCode}`))),
+      nodes.push(section('Compte Smart Life',
+        h('div.device', h('span.dot.on'), h('div', h('b', tuya.account.account || 'Connecté'), h('span', `Code utilisateur ${tuya.account.userCode}`))),
         h('div.fields',
-          h('button.btn', { onclick: fetchDevices }, 'Refresh devices'),
+          h('button.btn', { onclick: fetchDevices }, 'Actualiser les appareils'),
           h('button.btn', { onclick: async () => {
             stopLoginPolling();
             tuya.account = await call('smartlife.signOut');
             tuya.devices = null; tuya.qr = null;
             renderSidebar(); renderInspector();
             smartLifeChanged();
-          } }, 'Sign out')),
-        h('p.note', 'Pick a lamp or an AC on the plan, choose its device under “Smart Life device”, then press “Save & apply”.')),
+          } }, 'Se déconnecter')),
+        h('p.note', 'Choisissez une lampe ou une clim sur le plan, sélectionnez son appareil sous « Appareil réel », puis appuyez sur « Enregistrer et appliquer ».')),
       deviceList());
       if (!tuya.devices && !tuya.busy && !tuya.error && isNative) setTimeout(fetchDevices, 0);
     } else {
       const codeInput = text();
       codeInput.value = tuya.account.userCode || '';
-      codeInput.placeholder = 'e.g. aB12cD3';
+      codeInput.placeholder = 'ex. aB12cD3';
       const message = h('p.note');
       const qrBox = h('div.qr');
       const start = async () => {
         stopLoginPolling();
         message.className = 'note';
-        message.textContent = 'Requesting a login code…';
+        message.textContent = 'Demande d’un code de connexion…';
         qrBox.replaceChildren();
         try {
           const userCode = codeInput.value.trim();
           const { token, qr } = await call('smartlife.begin', { userCode });
-          qrBox.replaceChildren(h('img', { src: qr, alt: 'Smart Life login QR code', width: 220, height: 220 }));
-          message.textContent = 'Scan this code with the Smart Life app (the scan icon on the Home tab) and confirm the login. Waiting…';
+          qrBox.replaceChildren(h('img', { src: qr, alt: 'QR code de connexion Smart Life', width: 220, height: 220 }));
+          message.textContent = 'Scannez ce code avec l’app Smart Life (icône de scan dans l’onglet Accueil) et confirmez la connexion. En attente…';
           let tries = 0;
           loginTimer = setInterval(async () => {
-            if (++tries > 90) { stopLoginPolling(); message.className = 'note bad'; message.textContent = 'The code expired. Press “Show QR code” again.'; return; }
+            if (++tries > 90) { stopLoginPolling(); message.className = 'note bad'; message.textContent = 'Le code a expiré. Appuyez à nouveau sur « Afficher le QR code ».'; return; }
             const r = await call('smartlife.poll', { token, userCode }).catch(() => null);
             if (!r?.connected) return;
             stopLoginPolling();
@@ -769,15 +774,15 @@ export async function bootEditor(root) {
           message.textContent = e.message;
         }
       };
-      nodes.push(section('Sign in with the Smart Life app',
+      nodes.push(section('Se connecter avec l’app Smart Life',
         h('ol.steps',
-          h('li', 'In the Smart Life app open Me → ⚙ Settings → Account and Security and copy the User Code at the bottom.'),
-          h('li', 'Type it here and press “Show QR code”.'),
-          h('li', 'Scan the code with the Smart Life app and confirm.')),
-        h('label.field', h('span', 'User Code'), codeInput),
-        h('button.btn.primary.wide', { onclick: start, disabled: !isNative }, 'Show QR code'),
+          h('li', 'Dans l’app Smart Life, ouvrez Moi → ⚙ Paramètres → Compte et sécurité, et copiez le code utilisateur en bas.'),
+          h('li', 'Saisissez-le ici et appuyez sur « Afficher le QR code ».'),
+          h('li', 'Scannez le code avec l’app Smart Life et confirmez.')),
+        h('label.field', h('span', 'Code utilisateur'), codeInput),
+        h('button.btn.primary.wide', { onclick: start, disabled: !isNative }, 'Afficher le QR code'),
         qrBox, message,
-        h('p.note', 'Free and needs no Tuya developer account: this is the same sign-in the Home Assistant integration uses. The session is stored only on this Mac.')));
+        h('p.note', 'Gratuit et sans compte développeur Tuya : c’est la même connexion que celle de l’intégration Home Assistant. La session est gardée uniquement sur ce Mac.')));
     }
 
     // The developer-project route stays available for those who already have one.
@@ -785,7 +790,7 @@ export async function bootEditor(root) {
     idInput.value = tuya.info.accessId || '';
     idInput.placeholder = 'Access ID / Client ID';
     const secretInput = h('input', { type: 'password', autocomplete: 'off' });
-    secretInput.placeholder = tuya.info.hasSecret ? '•••••••• (saved — leave empty to keep)' : 'Access Secret / Client Secret';
+    secretInput.placeholder = tuya.info.hasSecret ? '•••••••• (enregistré — laissez vide pour le garder)' : 'Access Secret / Client Secret';
     const region = choice(REGIONS.map(([id, label]) => [id, `${label} (${id})`]));
     region.value = tuya.info.region || 'eu';
     const saveCloud = async () => {
@@ -796,12 +801,12 @@ export async function bootEditor(root) {
         if (tuya.info.configured) await fetchDevices(); else renderInspector();
       } catch (e) { toast(e.message, true); }
     };
-    nodes.push(h('details.advanced', h('summary', 'Advanced: Tuya Cloud project instead'),
-      h('p.note', 'Only if you already have a project on platform.tuya.com with your app account linked. The QR sign-in above takes priority when both are set.'),
+    nodes.push(h('details.advanced', h('summary', 'Avancé : utiliser plutôt un projet Tuya Cloud'),
+      h('p.note', 'Seulement si vous avez déjà un projet sur platform.tuya.com relié au compte de votre app. La connexion par QR code ci-dessus est prioritaire quand les deux sont configurées.'),
       h('label.field', h('span', 'Access ID'), idInput),
       h('label.field', h('span', 'Access Secret'), secretInput),
-      h('label.field', h('span', 'Data center'), region),
-      h('button.btn.wide', { onclick: saveCloud, disabled: !isNative }, 'Save & fetch devices'),
+      h('label.field', h('span', 'Centre de données'), region),
+      h('button.btn.wide', { onclick: saveCloud, disabled: !isNative }, 'Enregistrer et récupérer les appareils'),
       tuya.account.connected ? null : deviceList()));
     return nodes;
   }
@@ -812,7 +817,7 @@ export async function bootEditor(root) {
     if (!valid) return;
     if (!isNative) {
       download();
-      toast('Browser preview: the plan was downloaded instead of applied');
+      toast('Aperçu navigateur : le plan a été téléchargé au lieu d’être appliqué');
       return;
     }
     try {
@@ -820,7 +825,7 @@ export async function bootEditor(root) {
       dirty = false;
       validate();
       haptic('success');
-      toast(isPhone ? 'Saved' : 'Saved — the menu bar panel now shows this home');
+      toast(isPhone ? 'Enregistré' : 'Enregistré — le panneau de la barre des menus affiche maintenant cette maison');
     } catch (e) {
       toast(e.message, true);
     }
@@ -836,7 +841,7 @@ export async function bootEditor(root) {
     if (!isNative) { download(); return; }
     try {
       const r = await call('exportPlan', { config: doc });
-      if (r.ok) toast('Plan exported');
+      if (r.ok) toast('Plan exporté');
     } catch (e) { toast(e.message, true); }
   }
 
@@ -845,16 +850,16 @@ export async function bootEditor(root) {
       try {
         normalize(structuredClone(json));
       } catch (e) {
-        toast(`Not a valid plan: ${e.message}`, true);
+        toast(`Plan non valide : ${e.message}`, true);
         return;
       }
       snapshot();
       doc = json;
       for (const key of Object.values(KEYS)) doc[key] ||= [];
-      nameInput.value = doc.name || 'Home';
+      nameInput.value = doc.name || 'Maison';
       sel = { kind: 'home' };
       touch();
-      toast('Plan imported — review it and press “Save & apply”');
+      toast('Plan importé — vérifiez-le puis appuyez sur « Enregistrer et appliquer »');
     };
     if (isNative) {
       try {
@@ -865,7 +870,7 @@ export async function bootEditor(root) {
     }
     const input = h('input', { type: 'file', accept: 'application/json,.json' });
     input.addEventListener('change', async () => {
-      try { load(JSON.parse(await input.files[0].text())); } catch (e) { toast(`Could not read the file: ${e.message}`, true); }
+      try { load(JSON.parse(await input.files[0].text())); } catch (e) { toast(`Impossible de lire le fichier : ${e.message}`, true); }
     });
     input.click();
   }
@@ -904,48 +909,48 @@ export async function bootEditor(root) {
   // (add, items, 3D, home) and the inspector as a sheet that rises when something is picked.
   function buildPhoneLayout() {
     const canvas = h('main.canvas');
-    const sheet = h('section.p-sheet', { 'aria-label': 'Details' });
-    const grip = h('div.p-grip', { role: 'button', 'aria-label': 'Resize details' }, h('span'));
+    const sheet = h('section.p-sheet', { 'aria-label': 'Détails' });
+    const grip = h('div.p-grip', { role: 'button', 'aria-label': 'Redimensionner les détails' }, h('span'));
     const scrim = h('div.p-scrim');
-    const listSheet = h('section.p-modal', { 'aria-label': 'Items' });
-    const addSheet = h('section.p-modal.p-add', { 'aria-label': 'Add' });
-    const confirmSheet = h('section.p-modal.p-confirm', { 'aria-label': 'Unsaved changes' });
-    const undoBtn = h('button.p-icon', { 'aria-label': 'Undo', onclick: () => { stepHistory(undo, redo); haptic('light'); } }, icon('undo', 19, 2.1));
-    const redoBtn = h('button.p-icon', { 'aria-label': 'Redo', onclick: () => { stepHistory(redo, undo); haptic('light'); } }, icon('redo', 19, 2.1));
+    const listSheet = h('section.p-modal', { 'aria-label': 'Éléments' });
+    const addSheet = h('section.p-modal.p-add', { 'aria-label': 'Ajouter' });
+    const confirmSheet = h('section.p-modal.p-confirm', { 'aria-label': 'Modifications non enregistrées' });
+    const undoBtn = h('button.p-icon', { 'aria-label': 'Annuler', onclick: () => { stepHistory(undo, redo); haptic('light'); } }, icon('undo', 19, 2.1));
+    const redoBtn = h('button.p-icon', { 'aria-label': 'Rétablir', onclick: () => { stepHistory(redo, undo); haptic('light'); } }, icon('redo', 19, 2.1));
     const doneBtn = h('button.p-save', { onclick: () => (dirty ? save() : close()) });
     const issue = h('div.p-issue');
-    const fitBtn = h('button.p-float', { 'aria-label': 'Show the whole plan', onclick: () => { ui.view = null; ui.applyView(); haptic('light'); } }, icon('fit', 18, 2));
+    const fitBtn = h('button.p-float', { 'aria-label': 'Afficher tout le plan', onclick: () => { ui.view = null; ui.applyView(); haptic('light'); } }, icon('fit', 18, 2));
     const tool = (name, label, onclick) => h('button.p-tool', { onclick }, icon(name, 22, 1.9), h('span', label));
     const view3d = tool('box', '3D', () => setShow3D(!ui.show3D));
     const tools = h('nav.p-tools',
-      tool('plus', 'Add', () => openModal(addSheet)),
-      tool('list', 'Items', () => openModal(listSheet)),
+      tool('plus', 'Ajouter', () => openModal(addSheet)),
+      tool('list', 'Éléments', () => openModal(listSheet)),
       view3d,
-      tool('home', 'Home', () => { select({ kind: 'home' }); setSheet('full'); }));
+      tool('home', 'Maison', () => { select({ kind: 'home' }); setSheet('full'); }));
 
     nameInput.setAttribute('enterkeyhint', 'done');
     nameInput.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') nameInput.blur(); });
     sidebar.classList.add('p-list');
-    listSheet.append(h('div.p-modal-head', h('b', 'Items'), h('button.p-text', { onclick: closeModals }, 'Done')), sidebar);
+    listSheet.append(h('div.p-modal-head', h('b', 'Éléments'), h('button.p-text', { onclick: closeModals }, 'OK')), sidebar);
     const addables = [
-      ['room', 'home', 'Room'], ['light', 'bulb', 'Lamp'], ['ac', 'ac', 'Air conditioner'],
-      ['opening', 'opening', 'Door or window'], ['furniture', 'furniture', 'Furniture'], ['scene', 'sparkles', 'Scene'],
+      ['room', 'home', 'Pièce'], ['light', 'bulb', 'Lampe'], ['ac', 'ac', 'Climatiseur'],
+      ['opening', 'opening', 'Porte ou fenêtre'], ['furniture', 'furniture', 'Meuble'], ['scene', 'sparkles', 'Scène'],
     ];
-    addSheet.append(h('div.p-modal-head', h('b', 'Add to the plan'), h('button.p-text', { onclick: closeModals }, 'Cancel')),
+    addSheet.append(h('div.p-modal-head', h('b', 'Ajouter au plan'), h('button.p-text', { onclick: closeModals }, 'Annuler')),
       h('div.p-add-grid', addables.map(([kind, name, label]) => h('button.p-add-item', {
         onclick: () => { closeModals(); add(kind); haptic('light'); ui.reveal(); },
       }, icon(name, 24, 1.8), h('span', label)))));
-    confirmSheet.append(h('div.p-modal-head', h('b', 'Unsaved changes')),
-      h('p.note', 'Save them before closing? Saved plans reach your paired computer too.'),
+    confirmSheet.append(h('div.p-modal-head', h('b', 'Modifications non enregistrées')),
+      h('p.note', 'Les enregistrer avant de fermer ? Les plans enregistrés sont aussi envoyés à votre ordinateur jumelé.'),
       h('div.p-confirm-actions',
-        h('button.btn.primary.wide', { onclick: async () => { closeModals(); await save(); if (!dirty) close(); } }, 'Save and close'),
-        h('button.btn.wide.danger', { onclick: () => { closeModals(); dirty = false; close(); } }, 'Discard changes'),
-        h('button.btn.wide', { onclick: closeModals }, 'Keep editing')));
+        h('button.btn.primary.wide', { onclick: async () => { closeModals(); await save(); if (!dirty) close(); } }, 'Enregistrer et fermer'),
+        h('button.btn.wide.danger', { onclick: () => { closeModals(); dirty = false; close(); } }, 'Ignorer les modifications'),
+        h('button.btn.wide', { onclick: closeModals }, 'Continuer à modifier')));
 
     sheet.append(grip, inspector);
     canvas.append(plan, h('div.p-preview', previewHost, previewToggle), issue, fitBtn, hint);
     const shell = h('div.editor.phone',
-      h('header.p-bar', h('button.p-icon', { 'aria-label': 'Close', onclick: requestClose }, icon('close', 20, 2.2)),
+      h('header.p-bar', h('button.p-icon', { 'aria-label': 'Fermer', onclick: requestClose }, icon('close', 20, 2.2)),
         nameInput, undoBtn, redoBtn, doneBtn),
       canvas, tools, scrim, sheet, listSheet, addSheet, confirmSheet, toastEl);
     root.replaceChildren(shell);
@@ -1151,14 +1156,14 @@ export async function bootEditor(root) {
         const nodes = [];
         if (sel.index != null) {
           nodes.push(h('button.p-icon.danger', {
-            'aria-label': 'Remove', onclick: () => { haptic('medium'); remove(sel.kind, sel.index); setSheet('closed'); },
+            'aria-label': 'Supprimer', onclick: () => { haptic('medium'); remove(sel.kind, sel.index); setSheet('closed'); },
           }, icon('trash', 18, 2)));
         }
-        nodes.push(h('button.p-icon', { 'aria-label': 'Close details', onclick: closeSheet }, icon('down', 20, 2.2)));
+        nodes.push(h('button.p-icon', { 'aria-label': 'Fermer les détails', onclick: closeSheet }, icon('down', 20, 2.2)));
         return h('div.p-head-actions', nodes);
       },
       refresh() {
-        doneBtn.textContent = dirty ? 'Save' : 'Done';
+        doneBtn.textContent = dirty ? 'Enregistrer' : 'OK';
         doneBtn.classList.toggle('primary', dirty);
         doneBtn.disabled = dirty && !valid;
         undoBtn.disabled = !undo.length;
@@ -1182,17 +1187,17 @@ export async function bootEditor(root) {
   // A plan saved on the other device (the Mac, or the paired iPhone) while this editor is open.
   incoming.planArrived = (config, from) => {
     if (dirty) {
-      toast(`${from || 'Your other device'} saved a newer plan. Saving here replaces it.`, true);
+      toast(`${from || 'Votre autre appareil'} a enregistré un plan plus récent. Enregistrer ici le remplacera.`, true);
       return;
     }
     doc = structuredClone(config);
     for (const key of Object.values(KEYS)) doc[key] ||= [];
-    nameInput.value = doc.name || 'Home';
+    nameInput.value = doc.name || 'Maison';
     if (sel.index != null && !doc[KEYS[sel.kind]]?.[sel.index]) sel = { kind: 'home' };
     touch();
     dirty = false;
     validate();
-    toast(`Updated from ${from || 'your other device'}`);
+    toast(`Mis à jour depuis ${from || 'votre autre appareil'}`);
   };
 
   window.__editor = { get doc() { return doc; }, select, tuya, links, phone };

@@ -8,8 +8,8 @@
 
   "rooms": [
     { "id": "main", "name": "Studio",   "rect": [0, 0, 6.2, 4.8],   "floor": "walnut" },
-    { "id": "bath", "name": "Bathroom", "rect": [6.2, 0, 2.2, 2.6], "floor": "tile" },
-    { "id": "hall", "name": "Hall",     "rect": [6.2, 2.6, 2.2, 2.2], "floor": "stone" }
+    { "id": "bath", "name": "Salle de bain", "rect": [6.2, 0, 2.2, 2.6], "floor": "tile" },
+    { "id": "hall", "name": "Entrée",   "rect": [6.2, 2.6, 2.2, 2.2], "floor": "stone" }
   ],
 
   "openings": [
@@ -35,27 +35,27 @@
   ],
 
   "lights": [
-    { "id": "main.ceiling", "name": "Ceiling",    "room": "main", "type": "pendant", "pos": [3.1, 2.6], "y": 2.0,
+    { "id": "main.ceiling", "name": "Plafonnier", "room": "main", "type": "pendant", "pos": [3.1, 2.6], "y": 2.0,
       "capabilities": ["brightness", "temp"] },
-    { "id": "main.bed",     "name": "Bedside",    "room": "main", "type": "table",   "pos": [2.45, 0.4], "y": 0.5 },
-    { "id": "main.desk",    "name": "Desk lamp",  "room": "main", "type": "table",   "pos": [5.4, 0.35], "y": 0.76 },
-    { "id": "main.shelf",   "name": "Shelf glow", "room": "main", "type": "strip",   "pos": [0.14, 4.2], "y": 1.95,
+    { "id": "main.bed",     "name": "Chevet",     "room": "main", "type": "table",   "pos": [2.45, 0.4], "y": 0.5 },
+    { "id": "main.desk",    "name": "Lampe de bureau","room": "main", "type": "table",   "pos": [5.4, 0.35], "y": 0.76 },
+    { "id": "main.shelf",   "name": "Étagère",    "room": "main", "type": "strip",   "pos": [0.14, 4.2], "y": 1.95,
       "rot": 90, "length": 0.9, "capabilities": ["brightness", "color"], "color": "#ff5fc4" },
-    { "id": "bath.ceiling", "name": "Ceiling",    "room": "bath", "type": "ceiling", "pos": [7.3, 1.4],
+    { "id": "bath.ceiling", "name": "Plafonnier", "room": "bath", "type": "ceiling", "pos": [7.3, 1.4],
       "capabilities": ["brightness"] },
-    { "id": "hall.ceiling", "name": "Ceiling",    "room": "hall", "type": "spots",   "pos": [7.3, 3.7], "rot": 90 }
+    { "id": "hall.ceiling", "name": "Plafonnier", "room": "hall", "type": "spots",   "pos": [7.3, 3.7], "rot": 90 }
   ],
 
   "acs": [
-    { "id": "main.ac", "name": "Studio AC", "room": "main", "wall": "north", "pos": [1.2, 0], "y": 2.3 }
+    { "id": "main.ac", "name": "Clim studio", "room": "main", "wall": "north", "pos": [1.2, 0], "y": 2.3 }
   ],
 
   "scenes": [
-    { "id": "bright", "name": "Bright", "icon": "sun",  "lights": { "*": { "on": true, "brightness": 1, "temp": 4200 } } },
-    { "id": "work",   "name": "Work",   "icon": "table",
+    { "id": "bright", "name": "Lumineux", "icon": "sun",  "lights": { "*": { "on": true, "brightness": 1, "temp": 4200 } } },
+    { "id": "work",   "name": "Travail", "icon": "table",
       "lights": { "*": { "on": false }, "main.desk": { "on": true }, "main.ceiling": { "on": true, "brightness": 0.6, "temp": 4500 } } },
-    { "id": "chill",  "name": "Chill",  "icon": "sofa",
+    { "id": "chill",  "name": "Détente", "icon": "sofa",
       "lights": { "*": { "on": false }, "main.shelf": { "on": true, "brightness": 0.8, "color": "#ff5fc4" }, "main.bed": { "on": true } } },
-    { "id": "off",    "name": "All off", "icon": "moon", "lights": { "*": { "on": false } }, "acs": { "*": { "on": false } } }
+    { "id": "off",    "name": "Tout éteint", "icon": "moon", "lights": { "*": { "on": false } }, "acs": { "*": { "on": false } } }
   ]
 }

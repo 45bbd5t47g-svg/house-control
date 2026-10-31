@@ -10,8 +10,8 @@ import { isNative, isPhone, post, incoming, haptic } from './bridge.js';
 import { publishWidgets, runWidgetAction } from './widgets.js';
 
 const DEMO_PLANS = [
-  { id: 'home', name: 'Demo · Apartment' },
-  { id: 'studio', name: 'Demo · Studio' },
+  { id: 'home', name: 'Démo · Appartement' },
+  { id: 'studio', name: 'Démo · Studio' },
 ];
 const STAGE_INSETS = [62, 50]; // header above, panel overlap below
 
@@ -36,7 +36,7 @@ function safeAreaTop() {
 function fatal(title, error) {
   console.error(error);
   app.replaceChildren(h('div.fatal', h('h1', title),
-    'The floor plan could not be loaded. Fix the file and reload, or pick another plan from the menu bar icon.',
+    'Le plan n’a pas pu être chargé. Corrigez le fichier puis rechargez, ou choisissez un autre plan depuis l’icône de la barre des menus.',
     h('code', String(error?.message || error))));
   post('ready', { error: String(error?.message || error) });
 }
@@ -48,7 +48,7 @@ async function boot() {
     raw = await loadRawConfig();
     config = normalize(structuredClone(raw));
   } catch (error) {
-    fatal('Could not open this home', error);
+    fatal('Impossible d’ouvrir cette maison', error);
     return;
   }
 
@@ -84,7 +84,7 @@ async function boot() {
       },
     });
   } catch (error) {
-    fatal('3D view failed to start', error);
+    fatal('La vue 3D n’a pas pu démarrer', error);
     return;
   }
 
@@ -172,10 +172,10 @@ async function boot() {
   const agent = createAgent({
     store, config, raw,
     render: (room) => renderShot(config, store, room),
-    onAction: ({ client, summary }) => { if (summary) panel.toast(summary, client || 'AI'); },
+    onAction: ({ client, summary }) => { if (summary) panel.toast(summary, client || 'IA'); },
   });
   incoming.agent = async (request) => {
-    store.source = request.client || 'AI'; // the other views say who made the change
+    store.source = request.client || 'IA'; // the other views say who made the change
     try {
       return JSON.stringify(await agent.handle(request));
     } finally {
@@ -211,7 +211,7 @@ async function boot() {
     }));
     if (window.__HOUSE_BOOT__?.hasCustomPlan) {
       items.unshift({
-        label: 'My home',
+        label: 'Ma maison',
         selected: current === 'custom',
         icon: current === 'custom' ? icon('check', 16, 2.4) : null,
         action: () => post('selectPlan', { plan: 'custom' }),
@@ -219,18 +219,18 @@ async function boot() {
     }
     if (isNative) {
       items.push('-',
-        { label: 'Edit home…', action: () => post('openEditor') },
-        { label: 'AI access…', action: () => post('openAgent') },
-        { label: 'Load floor plan…', action: () => post('loadPlan') },
-        { label: 'Reveal plan file', action: () => post('revealPlan') },
+        { label: 'Modifier la maison…', action: () => post('openEditor') },
+        { label: 'Accès IA…', action: () => post('openAgent') },
+        { label: 'Charger un plan…', action: () => post('loadPlan') },
+        { label: 'Afficher le fichier du plan', action: () => post('revealPlan') },
         '-',
         {
-          label: openAtLogin === 'needsApproval' ? 'Open at login — allow in Settings…' : 'Open at login',
+          label: openAtLogin === 'needsApproval' ? 'Ouvrir à la connexion — à autoriser dans Réglages…' : 'Ouvrir à la connexion',
           icon: openAtLogin === 'on' ? icon('check', 16, 2.4) : null,
           action: () => post('setOpenAtLogin', { on: openAtLogin !== 'on' }),
         },
-        { label: 'Settings…', action: () => post('openSettings') },
-        { label: 'Quit House Control', action: () => post('quit') });
+        { label: 'Réglages…', action: () => post('openSettings') },
+        { label: 'Quitter House Control', action: () => post('quit') });
     }
     openMenu(panel.anchorMenu, anchor, items);
   }
@@ -274,9 +274,9 @@ async function renderShot(config, store, room) {
 const mode = window.__HOUSE_BOOT__?.mode || new URLSearchParams(location.search).get('mode') || 'panel';
 if (mode === 'editor') {
   document.documentElement.classList.add('mode-editor');
-  import('./editor/editor.js').then((m) => m.bootEditor(app)).catch((e) => fatal('Editor failed to start', e));
+  import('./editor/editor.js').then((m) => m.bootEditor(app)).catch((e) => fatal('L’éditeur n’a pas pu démarrer', e));
 } else if (mode === 'agent') {
-  import('./agent/console.js').then((m) => m.bootConsole(app)).catch((e) => fatal('AI Access failed to start', e));
+  import('./agent/console.js').then((m) => m.bootConsole(app)).catch((e) => fatal('L’accès IA n’a pas pu démarrer', e));
 } else if (mode === 'island') {
   document.documentElement.classList.add('mode-island');
   import('./island/island.js').then((m) => m.bootIsland(app)).catch((e) => console.error(e));

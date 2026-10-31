@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "name": "Home",
+  "name": "Maison",
   "wallHeight": 2.6,
   "interiorWallHeight": 1.25,
   "camera": { "azimuth": 34, "elevation": 47 },
   "outdoorTemp": 29,
 
   "rooms": [
-    { "id": "living",  "name": "Living",   "rect": [0, 3.6, 6.4, 4.6],  "floor": "oak" },
-    { "id": "dining",  "name": "Dining",   "rect": [6.4, 3.6, 4.0, 4.6], "floor": "oak" },
-    { "id": "kitchen", "name": "Kitchen",  "rect": [6.4, 0, 4.0, 3.6],   "floor": "stone" },
-    { "id": "bedroom", "name": "Bedroom",  "rect": [0, 0, 4.2, 3.6],     "floor": "walnut" },
-    { "id": "bath",    "name": "Bathroom", "rect": [4.2, 0, 2.2, 3.6],   "floor": "tile" }
+    { "id": "living",  "name": "Salon",    "rect": [0, 3.6, 6.4, 4.6],  "floor": "oak" },
+    { "id": "dining",  "name": "Salle à manger", "rect": [6.4, 3.6, 4.0, 4.6], "floor": "oak" },
+    { "id": "kitchen", "name": "Cuisine",  "rect": [6.4, 0, 4.0, 3.6],   "floor": "stone" },
+    { "id": "bedroom", "name": "Chambre",  "rect": [0, 0, 4.2, 3.6],     "floor": "walnut" },
+    { "id": "bath",    "name": "Salle de bain", "rect": [4.2, 0, 2.2, 3.6],   "floor": "tile" }
   ],
 
   "openings": [
@@ -53,40 +53,40 @@
   ],
 
   "lights": [
-    { "id": "living.main",    "name": "Ceiling",       "room": "living",  "type": "ceiling", "pos": [2.9, 6.0],
+    { "id": "living.main",    "name": "Plafonnier",    "room": "living",  "type": "ceiling", "pos": [2.9, 6.0],
       "capabilities": ["brightness", "temp"] },
-    { "id": "living.floor",   "name": "Floor lamp",    "room": "living",  "type": "floor",   "pos": [0.6, 4.2] },
-    { "id": "living.tv",      "name": "TV backlight",  "room": "living",  "type": "strip",   "pos": [0.13, 6.0], "y": 1.05,
+    { "id": "living.floor",   "name": "Lampadaire",    "room": "living",  "type": "floor",   "pos": [0.6, 4.2] },
+    { "id": "living.tv",      "name": "Ruban TV",      "room": "living",  "type": "strip",   "pos": [0.13, 6.0], "y": 1.05,
       "rot": 90, "length": 1.5, "capabilities": ["brightness", "color"], "color": "#7b5cff" },
 
-    { "id": "dining.pendant", "name": "Pendant",       "room": "dining",  "type": "pendant", "pos": [8.5, 6.4], "y": 1.75,
+    { "id": "dining.pendant", "name": "Suspension",    "room": "dining",  "type": "pendant", "pos": [8.5, 6.4], "y": 1.75,
       "capabilities": ["brightness", "temp"] },
 
     { "id": "kitchen.spots",  "name": "Spots",         "room": "kitchen", "type": "spots",   "pos": [8.4, 2.0],
       "capabilities": ["brightness"] },
-    { "id": "kitchen.strip",  "name": "Counter light", "room": "kitchen", "type": "strip",   "pos": [8.05, 0.42], "y": 1.42,
+    { "id": "kitchen.strip",  "name": "Plan de travail","room": "kitchen", "type": "strip",   "pos": [8.05, 0.42], "y": 1.42,
       "length": 2.9, "capabilities": ["brightness", "temp"] },
 
-    { "id": "bedroom.main",   "name": "Ceiling",       "room": "bedroom", "type": "ceiling", "pos": [2.1, 2.3],
+    { "id": "bedroom.main",   "name": "Plafonnier",    "room": "bedroom", "type": "ceiling", "pos": [2.1, 2.3],
       "capabilities": ["brightness", "temp"] },
-    { "id": "bedroom.left",   "name": "Bedside left",  "room": "bedroom", "type": "table",   "pos": [0.85, 0.4], "y": 0.5 },
-    { "id": "bedroom.right",  "name": "Bedside right", "room": "bedroom", "type": "table",   "pos": [3.35, 0.4], "y": 0.5 },
+    { "id": "bedroom.left",   "name": "Chevet gauche", "room": "bedroom", "type": "table",   "pos": [0.85, 0.4], "y": 0.5 },
+    { "id": "bedroom.right",  "name": "Chevet droit",  "room": "bedroom", "type": "table",   "pos": [3.35, 0.4], "y": 0.5 },
 
-    { "id": "bath.main",      "name": "Ceiling",       "room": "bath",    "type": "ceiling", "pos": [5.2, 2.0],
+    { "id": "bath.main",      "name": "Plafonnier",    "room": "bath",    "type": "ceiling", "pos": [5.2, 2.0],
       "capabilities": ["brightness"] },
-    { "id": "bath.mirror",    "name": "Mirror light",  "room": "bath",    "type": "strip",   "pos": [4.95, 0.14], "y": 1.95,
+    { "id": "bath.mirror",    "name": "Miroir",        "room": "bath",    "type": "strip",   "pos": [4.95, 0.14], "y": 1.95,
       "length": 0.8, "capabilities": ["brightness", "temp"] }
   ],
 
   "acs": [
-    { "id": "living.ac",  "name": "Living AC",  "room": "living",  "wall": "west",  "pos": [0, 4.45], "y": 2.2 },
-    { "id": "bedroom.ac", "name": "Bedroom AC", "room": "bedroom", "wall": "north", "pos": [3.3, 0],  "y": 2.2 }
+    { "id": "living.ac",  "name": "Clim salon",  "room": "living",  "wall": "west",  "pos": [0, 4.45], "y": 2.2 },
+    { "id": "bedroom.ac", "name": "Clim chambre", "room": "bedroom", "wall": "north", "pos": [3.3, 0],  "y": 2.2 }
   ],
 
   "scenes": [
-    { "id": "bright", "name": "Bright", "icon": "sun",
+    { "id": "bright", "name": "Lumineux", "icon": "sun",
       "lights": { "*": { "on": true, "brightness": 1, "temp": 4200 } } },
-    { "id": "cozy", "name": "Cozy", "icon": "sofa",
+    { "id": "cozy", "name": "Cosy", "icon": "sofa",
       "lights": {
         "*": { "on": false },
         "living.floor":   { "on": true },
@@ -96,20 +96,20 @@
         "bedroom.left":   { "on": true },
         "bedroom.right":  { "on": true }
       } },
-    { "id": "movie", "name": "Movie", "icon": "film",
+    { "id": "movie", "name": "Film", "icon": "film",
       "lights": {
         "*": { "on": false },
         "living.tv":     { "on": true, "brightness": 0.9, "color": "#6a4cff" },
         "kitchen.strip": { "on": true, "brightness": 0.2, "temp": 2400 }
       } },
-    { "id": "night", "name": "Night", "icon": "moon",
+    { "id": "night", "name": "Nuit", "icon": "moon",
       "lights": {
         "*": { "on": false },
         "bedroom.left": { "on": true },
         "bath.mirror":  { "on": true, "brightness": 0.25, "temp": 2300 }
       },
       "acs": { "bedroom.ac": { "sleep": true } } },
-    { "id": "away", "name": "Away", "icon": "door",
+    { "id": "away", "name": "Absent", "icon": "door",
       "lights": { "*": { "on": false } },
       "acs": { "*": { "on": false } } }
   ]
