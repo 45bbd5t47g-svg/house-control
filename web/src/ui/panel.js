@@ -53,8 +53,9 @@ export function createPanel(root, config, store, { onFocus, onMenu }) {
   const panel = h('section.panel',
     scenes, rooms,
     h('div.list-head', listTitle,
-      h('button.pill', { onclick: () => bulk(true) }, 'Tout allumer'),
-      h('button.pill', { onclick: () => bulk(false) }, 'Tout éteindre')),
+      // Sur un téléphone, la place manque : le titre à gauche dit déjà sur quoi agissent les boutons.
+      h('button.pill', { onclick: () => bulk(true) }, isPhone ? 'Allumer' : 'Tout allumer'),
+      h('button.pill', { onclick: () => bulk(false) }, isPhone ? 'Éteindre' : 'Tout éteindre')),
     h('div.devices', grid));
   const sheet = h('section.sheet.hidden');
   sheet.inert = true;

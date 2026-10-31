@@ -51,10 +51,23 @@ jobs:
           npm run build --prefix web
 
       - name: Tests du package partagé
-        run: cd core && swift test
+        run: |
+          cd core
+          status=0
+          swift test > ../build-tests.log 2>&1 || status=$?
+          sed -nE 's#^(/[^:]+):([0-9]+):([0-9]+): error: (.*)$#::error file=\1,line=\2,col=\3::\4#p' ../build-tests.log | head -n 50
+          grep -E "error:|failed|Executed [0-9]+ test" ../build-tests.log | sed 's/^/::notice title=Tests::/' | tail -n 20
+          exit $status
 
       - name: App Mac
-        run: ./scripts/build-app.sh
+        run: |
+          status=0
+          ./scripts/build-app.sh > build-mac.log 2>&1 || status=$?
+          cat build-mac.log
+          sed -nE 's#^(/[^:]+):([0-9]+):([0-9]+): error: (.*)$#::error file=\1,line=\2,col=\3::\4#p' build-mac.log | head -n 50
+          test $status -eq 0
+          test -x build/HouseControl.app/Contents/MacOS/HouseControl
+          echo "::notice title=App Mac::compilée ($(du -sh build/HouseControl.app | cut -f1))"
 
       - name: App iPhone, édition Smart Life (simulateur)
         run: |
@@ -62,8 +75,12 @@ jobs:
           xcodegen generate --spec project-smartlife.yml --quiet
           xcodebuild -project HouseControl.xcodeproj -scheme HouseControl -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build/DerivedData \
-            CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
-          test -d build/DerivedData/Build/Products/Debug-iphonesimulator/HouseControl.app
+            CODE_SIGNING_ALLOWED=NO build > ../build-ios.log 2>&1 || true
+          # Les erreurs du compilateur deviennent des annotations lisibles dans l'onglet Actions.
+          sed -nE 's#^(/[^:]+):([0-9]+):([0-9]+): error: (.*)$#::error file=\1,line=\2,col=\3::\4#p' ../build-ios.log | head -n 50
+          grep -E "BUILD (SUCCEEDED|FAILED)" ../build-ios.log || true
+          test -x build/DerivedData/Build/Products/Debug-iphonesimulator/HouseControl.app/HouseControl
+          echo "::notice title=App iPhone, édition Smart Life (simulateur)::compilée"
 
       - name: App iPhone, édition App Store (simulateur)
         run: |
@@ -72,5 +89,9 @@ jobs:
           xcodegen generate --spec project.yml --quiet
           xcodebuild -project HouseControl.xcodeproj -scheme HouseControl -configuration Debug \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build/DerivedData \
-            CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
-          test -d build/DerivedData/Build/Products/Debug-iphonesimulator/HouseControl.app
+            CODE_SIGNING_ALLOWED=NO build > ../build-ios.log 2>&1 || true
+          # Les erreurs du compilateur deviennent des annotations lisibles dans l'onglet Actions.
+          sed -nE 's#^(/[^:]+):([0-9]+):([0-9]+): error: (.*)$#::error file=\1,line=\2,col=\3::\4#p' ../build-ios.log | head -n 50
+          grep -E "BUILD (SUCCEEDED|FAILED)" ../build-ios.log || true
+          test -x build/DerivedData/Build/Products/Debug-iphonesimulator/HouseControl.app/HouseControl
+          echo "::notice title=App iPhone, édition App Store (simulateur)::compilée"
