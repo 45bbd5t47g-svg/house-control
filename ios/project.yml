@@ -69,9 +69,10 @@ targets:
             CFBundleURLSchemes: [housecontrol]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.0xprobabillity.HouseControl3D
+        # $(HOUSE_ID_PREFIX) vient de Config/Base.xcconfig, ou de Config/Local.xcconfig s'il le redéfinit.
+        PRODUCT_BUNDLE_IDENTIFIER: $(HOUSE_ID_PREFIX).HouseControl3D
         # Shared with the widgets: the home they draw, and the actions they queue.
-        HOUSE_APP_GROUP: group.io.github.0xprobabillity.HouseControl3D
+        HOUSE_APP_GROUP: group.$(HOUSE_ID_PREFIX).HouseControl3D
         PRODUCT_NAME: HouseControl
         TARGETED_DEVICE_FAMILY: "1"
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
@@ -107,8 +108,8 @@ targets:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.0xprobabillity.HouseControl3D.Widgets
-        HOUSE_APP_GROUP: group.io.github.0xprobabillity.HouseControl3D
+        PRODUCT_BUNDLE_IDENTIFIER: $(HOUSE_ID_PREFIX).HouseControl3D.Widgets
+        HOUSE_APP_GROUP: group.$(HOUSE_ID_PREFIX).HouseControl3D
         PRODUCT_NAME: HouseWidgets
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.0"

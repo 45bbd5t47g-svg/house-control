@@ -1,0 +1,76 @@
+# Vérifie que tout compile après chaque modification poussée sur main : l'interface web,
+# les tests du package partagé, l'app Mac et l'app iPhone (pour le simulateur, sans signature).
+# Aucune release n'est créée ; lancer à la main depuis l'onglet Actions fonctionne aussi.
+#
+# Sur un dépôt privé, les minutes macOS de GitHub Actions comptent 10 fois (2 000 minutes
+# gratuites par mois sur le plan Free) : une vérification complète en consomme environ 150 à 250.
+
+name: Vérification
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "docs/**", "tools/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verification-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Web, tests, Mac et iPhone
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      # Les widgets et les commandes du Centre de contrôle ont besoin des SDK 26.
+      - name: Xcode 26
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"
+          xcodebuild -version
+
+      - name: XcodeGen
+        run: brew install xcodegen
+
+      - name: Interface web
+        run: |
+          npm ci --prefix web --no-audit --no-fund
+          npm run build --prefix web
+
+      - name: Tests du package partagé
+        run: cd core && swift test
+
+      - name: App Mac
+        run: ./scripts/build-app.sh
+
+      - name: App iPhone, édition Smart Life (simulateur)
+        run: |
+          cd ios
+          xcodegen generate --spec project-smartlife.yml --quiet
+          xcodebuild -project HouseControl.xcodeproj -scheme HouseControl -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          test -d build/DerivedData/Build/Products/Debug-iphonesimulator/HouseControl.app
+
+      - name: App iPhone, édition App Store (simulateur)
+        run: |
+          cd ios
+          rm -rf build/DerivedData/Build/Products/Debug-iphonesimulator/HouseControl.app
+          xcodegen generate --spec project.yml --quiet
+          xcodebuild -project HouseControl.xcodeproj -scheme HouseControl -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          test -d build/DerivedData/Build/Products/Debug-iphonesimulator/HouseControl.app

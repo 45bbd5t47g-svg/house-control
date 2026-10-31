@@ -1,3 +1,20 @@
+> **Version française de House Control**, sauvegardée et traduite depuis
+> [0xProbabillity/house-control](https://github.com/0xProbabillity/house-control) (licence MIT,
+> conservée dans [LICENSE](LICENSE)).
+>
+> - Branche `main` : l'app entièrement en français (iPhone, Mac, widgets, accès IA).
+> - Branche `original` : le code d'origine, intact, tel qu'il était le 31 octobre 2026 (version 1.2.0, build 11).
+> - Branche `apps-mac-officielles` : les apps Mac officielles 0.1.0, 1.0.0 et 1.1.0 (images disque).
+>
+> **Installer sur l'iPhone** : [docs/fr/installer-sur-iphone.md](docs/fr/installer-sur-iphone.md)
+> (en bref : `./scripts/iphone.sh`, puis ▶︎ dans Xcode).
+>
+> Récupérer les nouveautés du dépôt d'origine, tant qu'il existe :
+> `git remote add upstream https://github.com/0xProbabillity/house-control && git fetch upstream && git merge upstream/main`
+> (les textes traduits peuvent alors entrer en conflit avec les nouveaux textes anglais).
+>
+> La suite de ce fichier est la documentation d'origine, en anglais.
+
 <p align="center">
   <img src="docs/icon.png" width="112" alt="House Control icon">
 </p>

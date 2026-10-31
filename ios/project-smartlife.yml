@@ -17,8 +17,8 @@ targets:
     settings:
       base:
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) SMART_LIFE
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.0xprobabillity.HouseControl
-        HOUSE_APP_GROUP: group.io.github.0xprobabillity.HouseControl
+        PRODUCT_BUNDLE_IDENTIFIER: $(HOUSE_ID_PREFIX).HouseControl
+        HOUSE_APP_GROUP: group.$(HOUSE_ID_PREFIX).HouseControl
   HouseWidgets:
     dependencies:
       - package: HouseCore
@@ -26,5 +26,5 @@ targets:
     settings:
       base:
         SWIFT_ACTIVE_COMPILATION_CONDITIONS: $(inherited) SMART_LIFE
-        PRODUCT_BUNDLE_IDENTIFIER: io.github.0xprobabillity.HouseControl.Widgets
-        HOUSE_APP_GROUP: group.io.github.0xprobabillity.HouseControl
+        PRODUCT_BUNDLE_IDENTIFIER: $(HOUSE_ID_PREFIX).HouseControl.Widgets
+        HOUSE_APP_GROUP: group.$(HOUSE_ID_PREFIX).HouseControl

@@ -4,6 +4,12 @@ CURRENT_PROJECT_VERSION = 11
 
 CODE_SIGN_STYLE = Automatic
 
-// Your Apple developer team goes into Config/Local.xcconfig (not committed):
+// Préfixe des identifiants de l'app, de ses widgets et de son App Group. Ceux d'origine
+// appartiennent au compte Apple de 0xProbabillity : pour installer l'app avec votre propre
+// compte, mettez un préfixe à vous dans Config/Local.xcconfig (scripts/iphone.sh le fait).
+HOUSE_ID_PREFIX = io.github.0xprobabillity
+
+// Votre équipe Apple et votre préfixe vont dans Config/Local.xcconfig (jamais envoyé sur GitHub) :
 //   DEVELOPMENT_TEAM = ABCDE12345
+//   HOUSE_ID_PREFIX = fr.teddy
 #include? "Local.xcconfig"

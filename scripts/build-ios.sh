@@ -14,6 +14,8 @@
 #   BUNDLE_ID=…     the Smart Life edition's bundle id (and <id>.Widgets for the widgets): the one
 #                   your own App Store Connect record was created with; the project files are not
 #                   changed. Required to upload that edition, which never goes to the App Store app.
+#                   (Version française : il fixe HOUSE_ID_PREFIX pour cette compilation ; on peut aussi
+#                   mettre HOUSE_ID_PREFIX dans ios/Config/Local.xcconfig.)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 EDITION="${EDITION:-smartlife}"
@@ -47,14 +49,16 @@ echo "▸ Archiving the $EDITION edition"
 cd "$ROOT/ios"
 [ -f Config/Local.xcconfig ] || { echo "Create ios/Config/Local.xcconfig with: DEVELOPMENT_TEAM = <your team id>"; exit 1; }
 xcodegen generate --spec "$SPEC" --quiet
+# Les identifiants sont $(HOUSE_ID_PREFIX).HouseControl… (voir Config/Base.xcconfig) : BUNDLE_ID en
+# donne le préfixe pour cette compilation.
+PREFIX=()
 if [ -n "${BUNDLE_ID:-}" ]; then
-  sed -i '' "s/PRODUCT_BUNDLE_IDENTIFIER = io\.github\.0xprobabillity\.HouseControl\([.;]\)/PRODUCT_BUNDLE_IDENTIFIER = $BUNDLE_ID\1/" \
-    HouseControl.xcodeproj/project.pbxproj
+  PREFIX=("HOUSE_ID_PREFIX=${BUNDLE_ID%.HouseControl}")
 fi
 rm -rf build/HouseControl.xcarchive build/export
 xcodebuild archive -project HouseControl.xcodeproj -scheme HouseControl -configuration Release \
   -destination 'generic/platform=iOS' -archivePath build/HouseControl.xcarchive \
-  -derivedDataPath build/DerivedData "${AUTH[@]}" 2>&1 | grep -E "error|ARCHIVE" || true
+  -derivedDataPath build/DerivedData "${AUTH[@]}" ${PREFIX[@]+"${PREFIX[@]}"} 2>&1 | grep -E "error|ARCHIVE" || true
 [ -d build/HouseControl.xcarchive ] || { echo "Archive failed"; exit 1; }
 # The App Store edition must not contain the Smart Life client at all, not even unused.
 APP_DIR=build/HouseControl.xcarchive/Products/Applications/HouseControl.app
