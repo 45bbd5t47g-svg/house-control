@@ -23,7 +23,7 @@ struct PairingView: View {
                     steps
                     viewfinder
                     if rejected {
-                        Label("That is not a House Control pairing code.", systemImage: "exclamationmark.triangle.fill")
+                        Label("Ce n’est pas un code de jumelage House Control.", systemImage: "exclamationmark.triangle.fill")
                             .font(.system(size: 14, weight: .medium))
                             .foregroundStyle(Theme.red)
                             .transition(.opacity)
@@ -39,7 +39,7 @@ struct PairingView: View {
             .animation(.easeOut(duration: 0.2), value: rejected)
         }
         .background(Theme.background)
-        .navigationTitle("Pair with Mac or PC")
+        .navigationTitle("Jumeler avec un Mac ou un PC")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Theme.background, for: .navigationBar)
         .task { await prepareCamera() }
@@ -52,9 +52,9 @@ struct PairingView: View {
     private var steps: some View {
         Card(padding: 16) {
             VStack(alignment: .leading, spacing: 14) {
-                step(1, "On your computer, right-click the House Control icon: in the menu bar on a Mac, in the taskbar's tray on a PC.")
-                step(2, "Choose **Pair Phone…** (**Pair iPhone…** in older versions) — a code appears.")
-                step(3, "Point this iPhone at the code. Both devices need to be on the same Wi-Fi.")
+                step(1, "Sur votre ordinateur, faites un clic droit sur l’icône de House Control : dans la barre des menus sur un Mac, dans la zone de notification de la barre des tâches sur un PC.")
+                step(2, "Choisissez **Jumeler un téléphone…** (**Pair Phone…** ou **Pair iPhone…** dans les versions d’origine) — un code apparaît.")
+                step(3, "Visez le code avec cet iPhone. Les deux appareils doivent être sur le même Wi-Fi.")
             }
         }
     }
@@ -83,11 +83,11 @@ struct PairingView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
                 ViewfinderCorners().stroke(.white.opacity(0.9), style: StrokeStyle(lineWidth: 4, lineCap: .round)).padding(46)
             case .denied:
-                placeholder("camera.fill", "Camera access is off",
-                            "Allow the camera for House Control in Settings, or paste the pairing link below.")
+                placeholder("camera.fill", "L’accès à l’appareil photo est désactivé",
+                            "Autorisez l’appareil photo pour House Control dans Réglages, ou collez le lien de jumelage ci-dessous.")
             case .unavailable:
-                placeholder("qrcode.viewfinder", "No camera here",
-                            "Use Copy Pairing Link on the computer and paste it below.")
+                placeholder("qrcode.viewfinder", "Pas d’appareil photo ici",
+                            "Utilisez Copier le lien de jumelage sur l’ordinateur et collez-le ci-dessous.")
             case .unknown:
                 ProgressView().tint(Theme.muted)
             }
@@ -117,7 +117,7 @@ struct PairingView: View {
             .labelStyle(.titleAndIcon)
             .buttonBorderShape(.capsule)
             .tint(Theme.accent)
-            Text("Or press **Copy Pairing Link** on the computer and paste it here.")
+            Text("Ou appuyez sur **Copier le lien de jumelage** sur l’ordinateur et collez-le ici.")
                 .font(.system(size: 13))
                 .foregroundStyle(Theme.faint)
                 .multilineTextAlignment(.center)
@@ -132,7 +132,7 @@ struct PairingView: View {
                 .foregroundStyle(Theme.green)
                 .symbolEffect(.bounce, value: paired)
                 .padding(.top, 50)
-            Text("Paired with \(name)")
+            Text("Jumelé avec \(name)")
                 .font(.system(size: 24, weight: .bold))
                 .foregroundStyle(Theme.text)
                 .multilineTextAlignment(.center)
@@ -141,7 +141,7 @@ struct PairingView: View {
                 .foregroundStyle(Theme.muted)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 20)
-            Button("Done") { model.showSettings = false }
+            Button("OK") { model.showSettings = false }
                 .buttonStyle(PrimaryButtonStyle())
                 .padding(.top, 14)
         }
@@ -151,10 +151,10 @@ struct PairingView: View {
     private var statusLine: String {
         switch model.syncStatus {
         case .connected:
-            return model.hasCustomPlan ? "Connected. Your floor plan now stays the same on both, whichever one you edit."
-                : "Connected. Draw your home here or on the computer; it appears on both."
+            return model.hasCustomPlan ? "Connecté. Votre plan reste désormais identique des deux côtés, quel que soit celui que vous modifiez."
+                : "Connecté. Dessinez votre maison ici ou sur l’ordinateur : elle apparaît des deux côtés."
         case .failed(let reason): return reason
-        default: return "Looking for the computer on this Wi-Fi…"
+        default: return "Recherche de l’ordinateur sur ce Wi-Fi…"
         }
     }
 

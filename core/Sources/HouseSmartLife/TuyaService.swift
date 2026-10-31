@@ -123,7 +123,7 @@ final class TuyaService {
         if let token, tokenExpiry > Date().addingTimeInterval(60) { return token }
         let result = try await request("GET", "/v1.0/token", query: ["grant_type": "1"], authorized: false)
         guard let dict = result as? [String: Any], let value = dict["access_token"] as? String else {
-            throw Failure(message: "Tuya did not return an access token")
+            throw Failure(message: "Tuya n’a pas renvoyé de jeton d’accès")
         }
         token = value
         tokenExpiry = Date().addingTimeInterval(TimeInterval(dict["expire_time"] as? Int ?? 3600))
@@ -133,7 +133,7 @@ final class TuyaService {
     private func request(_ method: String, _ path: String, query: [String: String] = [:],
                          body: Data? = nil, authorized: Bool = true, retry: Bool = true) async throws -> Any {
         guard let c = credentials, isConfigured, let host = Self.hosts[c.region] else {
-            throw Failure(message: "Tuya credentials are not set")
+            throw Failure(message: "Les identifiants Tuya ne sont pas configurés")
         }
         let sorted = query.sorted { $0.key < $1.key }
         let queryString = sorted.map { "\($0.key)=\($0.value)" }.joined(separator: "&")
@@ -159,7 +159,7 @@ final class TuyaService {
 
         let (data, _) = try await URLSession.shared.data(for: req)
         guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            throw Failure(message: "Unexpected response from Tuya")
+            throw Failure(message: "Réponse inattendue de Tuya")
         }
         if json["success"] as? Bool == true { return json["result"] ?? NSNull() }
         let code = json["code"] as? Int ?? 0

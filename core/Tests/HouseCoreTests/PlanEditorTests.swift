@@ -12,12 +12,12 @@ final class PlanEditorTests: XCTestCase {
 
     func testItemsAndLinks() {
         let editor = PlanEditor(plan: sample())
-        XCTAssertEqual(editor.rooms.map(\.name), ["Living room"])
+        XCTAssertEqual(editor.rooms.map(\.name), ["Salon"])
         XCTAssertEqual(editor.items.map(\.id), ["living.light", "living.ac"])
         XCTAssertNil(editor.items[0].link)
         XCTAssertEqual(editor.items[1].link, .init(service: "smartlife", id: "old"))
         XCTAssertEqual(editor.items[1].sensor, .init(service: "smartlife", id: "s1"))
-        XCTAssertEqual(editor.items[1].roomName, "Living room")
+        XCTAssertEqual(editor.items[1].roomName, "Salon")
     }
 
     func testLinkingFollowsTheWebEditorsRules() {
@@ -43,7 +43,7 @@ final class PlanEditorTests: XCTestCase {
         editor.setSensor("living.ac", to: ["service": "hue", "id": "temp1", "kind": "sensor"])
         ac = (editor.plan["acs"] as! [[String: Any]])[0]
         XCTAssertEqual(ac["sensor"] as? [String: String], ["service": "hue", "id": "temp1"])
-        XCTAssertEqual(editor.usedDevices[.init(service: "hue", id: "temp1")], "AC · room")
+        XCTAssertEqual(editor.usedDevices[.init(service: "hue", id: "temp1")], "AC · pièce")
 
         editor.link("living.ac", to: nil)
         editor.setSensor("living.ac", to: nil)

@@ -63,7 +63,7 @@ final class InfraredRemote {
                     continue
                 }
                 let reason = tuyaCode(of: error) == "2008"
-                    ? "this remote has no infrared code for that setting (Tuya code 2008)"
+                    ? "cette télécommande n’a pas de code infrarouge pour ce réglage (code Tuya 2008)"
                     : error.localizedDescription
                 throw Rejection(message: reason, fields: pending)
             }

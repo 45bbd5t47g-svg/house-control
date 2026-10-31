@@ -45,18 +45,18 @@ struct HomeAssistantView: View {
 
     private var discovery: some View {
         VStack(spacing: 10) {
-            SectionTitle("On this Wi-Fi")
+            SectionTitle("Sur ce Wi-Fi")
             Card {
                 if scanning {
                     HStack(spacing: 12) {
                         ProgressView().tint(Theme.muted)
-                        Text("Looking for Home Assistant…").font(.system(size: 15)).foregroundStyle(Theme.muted)
+                        Text("Recherche de Home Assistant…").font(.system(size: 15)).foregroundStyle(Theme.muted)
                         Spacer()
                     }
                     .padding(.horizontal, 16)
                     .frame(minHeight: 60)
                 } else if found.isEmpty {
-                    Text("None found by itself. Type its address below.")
+                    Text("Aucun serveur trouvé automatiquement. Saisissez son adresse ci-dessous.")
                         .font(.system(size: 15)).foregroundStyle(Theme.muted)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(16)
@@ -88,7 +88,7 @@ struct HomeAssistantView: View {
                 }
             }
             if !scanning {
-                Button { Task { await scan() } } label: { Label("Look again", systemImage: "dot.radiowaves.left.and.right") }
+                Button { Task { await scan() } } label: { Label("Chercher à nouveau", systemImage: "dot.radiowaves.left.and.right") }
                     .font(.system(size: 15, weight: .semibold))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 6)
@@ -98,10 +98,10 @@ struct HomeAssistantView: View {
 
     private var form: some View {
         VStack(spacing: 10) {
-            SectionTitle("Connect")
+            SectionTitle("Connexion")
             Card(padding: 16) {
                 VStack(alignment: .leading, spacing: 14) {
-                    InputField(title: "Address", text: $url, prompt: "http://homeassistant.local:8123", focused: focus == .url) {
+                    InputField(title: "Adresse", text: $url, prompt: "http://homeassistant.local:8123", focused: focus == .url) {
                         TextField("", text: $url)
                             .keyboardType(.URL)
                             .textContentType(.URL)
@@ -109,7 +109,7 @@ struct HomeAssistantView: View {
                             .submitLabel(.next)
                             .onSubmit { focus = .token }
                     }
-                    InputField(title: "Long-lived access token", text: $token, prompt: "Paste it here", focused: focus == .token) {
+                    InputField(title: "Jeton d’accès longue durée", text: $token, prompt: "Collez-le ici", focused: focus == .token) {
                         SecureField("", text: $token)
                             .focused($focus, equals: .token)
                             .submitLabel(.go)
@@ -121,7 +121,7 @@ struct HomeAssistantView: View {
                 ProblemLabel(text: problem)
             }
             Button(action: connect) {
-                if busy { ProgressView().tint(.white) } else { Text("Connect") }
+                if busy { ProgressView().tint(.white) } else { Text("Connecter") }
             }
             .buttonStyle(PrimaryButtonStyle())
             .disabled(busy || url.trimmingCharacters(in: .whitespaces).isEmpty || token.trimmingCharacters(in: .whitespaces).isEmpty)
@@ -129,14 +129,14 @@ struct HomeAssistantView: View {
 
             Card(padding: 16) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Label("Where is the token?", systemImage: "questionmark.circle")
+                    Label("Où trouver le jeton ?", systemImage: "questionmark.circle")
                         .font(.system(size: 15, weight: .semibold)).foregroundStyle(Theme.text)
-                    Text("In Home Assistant open your profile (your name at the bottom of the sidebar) → **Security**. Under **Long-lived access tokens** tap **Create token**, name it “House Control” and copy it.")
+                    Text("Dans Home Assistant, ouvrez votre profil (votre nom en bas de la barre latérale) → **Sécurité**. Sous **Jetons d’accès longue durée**, touchez **Créer un jeton**, nommez-le « House Control » et copiez-le.")
                         .font(.system(size: 14)).foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Footnote(text: "The token stays on this iPhone, in the Keychain, and goes to the computer you paired, over your encrypted link. Lights, switches, climate devices and temperature sensors can then be linked to your plan.")
+            Footnote(text: "Le jeton reste sur cet iPhone, dans le trousseau, et part vers l’ordinateur jumelé par votre liaison chiffrée. Les lumières, interrupteurs, appareils de climatisation et capteurs de température peuvent ensuite être reliés à votre plan.")
         }
     }
 
@@ -167,7 +167,7 @@ struct HomeAssistantView: View {
 
     private func connected(_ name: String) -> some View {
         VStack(spacing: 10) {
-            SectionTitle("Server")
+            SectionTitle("Serveur")
             Card {
                 HStack(spacing: 14) {
                     IconBadge(symbol: "server.rack", tint: ConnectionLook.homeAssistant)
@@ -185,19 +185,19 @@ struct HomeAssistantView: View {
             }
             if !insideEditor {
                 NavigationLink(value: SettingsRoute.devices) {
-                    Label("Link devices to your plan", systemImage: "link")
+                    Label("Relier les appareils à votre plan", systemImage: "link")
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 .padding(.top, 6)
             }
-            Button { confirmDisconnect = true } label: { Text("Disconnect") }
+            Button { confirmDisconnect = true } label: { Text("Déconnecter") }
                 .buttonStyle(SecondaryButtonStyle(tint: Theme.red))
-                .confirmationDialog("Disconnect Home Assistant?", isPresented: $confirmDisconnect, titleVisibility: .visible) {
-                    Button("Disconnect", role: .destructive) { model.disconnect(service: "homeassistant") }
+                .confirmationDialog("Déconnecter Home Assistant ?", isPresented: $confirmDisconnect, titleVisibility: .visible) {
+                    Button("Déconnecter", role: .destructive) { model.disconnect(service: "homeassistant") }
                 } message: {
-                    Text("Its devices go back to being simulated, here and on your paired computer.")
+                    Text("Ses appareils redeviennent simulés, ici et sur l’ordinateur jumelé.")
                 }
-            Footnote(text: "Connected on this iPhone or on your paired computer, it works on both: they share the connection over their encrypted link.")
+            Footnote(text: "Connecté sur cet iPhone ou sur l’ordinateur jumelé, il fonctionne sur les deux : ils partagent la connexion par leur liaison chiffrée.")
         }
         .transition(.opacity)
     }
@@ -267,25 +267,25 @@ struct HueView: View {
                 try? await Task.sleep(nanoseconds: 2_000_000_000)
                 if Task.isCancelled { return }
             }
-            problem = "Nobody pressed the button in time. Try again."
+            problem = "Personne n’a appuyé sur le bouton à temps. Réessayez."
             pairing = nil
         }
     }
 
     private var discovery: some View {
         VStack(spacing: 10) {
-            SectionTitle("On this Wi-Fi")
+            SectionTitle("Sur ce Wi-Fi")
             Card {
                 if scanning {
                     HStack(spacing: 12) {
                         ProgressView().tint(Theme.muted)
-                        Text("Looking for Hue Bridges…").font(.system(size: 15)).foregroundStyle(Theme.muted)
+                        Text("Recherche de ponts Hue…").font(.system(size: 15)).foregroundStyle(Theme.muted)
                         Spacer()
                     }
                     .padding(.horizontal, 16)
                     .frame(minHeight: 60)
                 } else if found.isEmpty {
-                    Text("No bridge found by itself. Type its address below — the Hue app shows it under Settings → My Hue System.")
+                    Text("Aucun pont trouvé automatiquement. Saisissez son adresse ci-dessous — l’app Hue l’affiche dans Réglages → Mon système Hue.")
                         .font(.system(size: 15)).foregroundStyle(Theme.muted)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(16)
@@ -295,12 +295,12 @@ struct HueView: View {
                         HStack(spacing: 14) {
                             IconBadge(symbol: "lightbulb.led.fill", tint: ConnectionLook.hue)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(bridge["name"] as? String ?? "Hue Bridge")
+                                Text(bridge["name"] as? String ?? "Pont Hue")
                                     .font(.system(size: 16.5, weight: .semibold)).foregroundStyle(Theme.text)
                                 Text(bridge["host"] as? String ?? "").font(.system(size: 13.5)).foregroundStyle(Theme.muted)
                             }
                             Spacer(minLength: 8)
-                            Button("Pair") { start(bridge) }.buttonStyle(PillButtonStyle())
+                            Button("Jumeler") { start(bridge) }.buttonStyle(PillButtonStyle())
                         }
                         .padding(.horizontal, 14)
                         .frame(minHeight: 66)
@@ -309,7 +309,7 @@ struct HueView: View {
             }
             if let problem { ProblemLabel(text: problem) }
             if !scanning {
-                Button { Task { await scan() } } label: { Label("Look again", systemImage: "dot.radiowaves.left.and.right") }
+                Button { Task { await scan() } } label: { Label("Chercher à nouveau", systemImage: "dot.radiowaves.left.and.right") }
                     .font(.system(size: 15, weight: .semibold))
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 6)
@@ -319,20 +319,20 @@ struct HueView: View {
 
     private var manual: some View {
         VStack(spacing: 10) {
-            SectionTitle("Or by address")
+            SectionTitle("Ou par adresse")
             Card(padding: 16) {
-                InputField(title: "Bridge address", text: $host, prompt: "e.g. 192.168.1.20", focused: typing) {
+                InputField(title: "Adresse du pont", text: $host, prompt: "ex. 192.168.1.20", focused: typing) {
                     TextField("", text: $host)
                         .keyboardType(.numbersAndPunctuation)
                         .focused($typing)
                         .submitLabel(.go)
-                        .onSubmit { start(["host": host.trimmingCharacters(in: .whitespaces), "name": "Hue Bridge"]) }
+                        .onSubmit { start(["host": host.trimmingCharacters(in: .whitespaces), "name": "Pont Hue"]) }
                 }
             }
-            Button { start(["host": host.trimmingCharacters(in: .whitespaces), "name": "Hue Bridge"]) } label: { Text("Pair") }
+            Button { start(["host": host.trimmingCharacters(in: .whitespaces), "name": "Pont Hue"]) } label: { Text("Jumeler") }
                 .buttonStyle(SecondaryButtonStyle())
                 .disabled(host.trimmingCharacters(in: .whitespaces).isEmpty)
-            Footnote(text: "No account needed: the bridge lets one app in when its button is pressed. The key it gives stays on this iPhone and your paired computer.")
+            Footnote(text: "Aucun compte nécessaire : le pont laisse entrer une app quand on appuie sur son bouton. La clé qu’il donne reste sur cet iPhone et sur l’ordinateur jumelé.")
         }
     }
 
@@ -348,14 +348,14 @@ struct HueView: View {
             }
             .padding(.top, 30)
             .accessibilityHidden(true)
-            Text("Press the round button on the bridge")
+            Text("Appuyez sur le bouton rond du pont")
                 .font(.system(size: 22, weight: .bold)).foregroundStyle(Theme.text)
                 .multilineTextAlignment(.center)
-            Text("\(bridge["name"] as? String ?? "Hue Bridge") · waiting \(secondsLeft) s")
+            Text("\(bridge["name"] as? String ?? "Pont Hue") · attente \(secondsLeft) s")
                 .font(.system(size: 15)).foregroundStyle(Theme.muted)
                 .contentTransition(.numericText(countsDown: true))
                 .animation(.default, value: secondsLeft)
-            Button("Cancel") { pairing = nil }
+            Button("Annuler") { pairing = nil }
                 .buttonStyle(SecondaryButtonStyle())
                 .padding(.top, 10)
         }
@@ -375,7 +375,7 @@ struct HueView: View {
 
     private func connected(_ name: String) -> some View {
         VStack(spacing: 10) {
-            SectionTitle("Bridge")
+            SectionTitle("Pont")
             Card {
                 HStack(spacing: 14) {
                     IconBadge(symbol: "lightbulb.led.fill", tint: ConnectionLook.hue)
@@ -393,17 +393,17 @@ struct HueView: View {
             }
             if !insideEditor {
                 NavigationLink(value: SettingsRoute.devices) {
-                    Label("Link devices to your plan", systemImage: "link")
+                    Label("Relier les appareils à votre plan", systemImage: "link")
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 .padding(.top, 6)
             }
-            Button { confirmDisconnect = true } label: { Text("Disconnect") }
+            Button { confirmDisconnect = true } label: { Text("Déconnecter") }
                 .buttonStyle(SecondaryButtonStyle(tint: Theme.red))
-                .confirmationDialog("Disconnect the Hue Bridge?", isPresented: $confirmDisconnect, titleVisibility: .visible) {
-                    Button("Disconnect", role: .destructive) { model.disconnect(service: "hue") }
+                .confirmationDialog("Déconnecter le pont Hue ?", isPresented: $confirmDisconnect, titleVisibility: .visible) {
+                    Button("Déconnecter", role: .destructive) { model.disconnect(service: "hue") }
                 } message: {
-                    Text("Its lamps go back to being simulated, here and on your paired computer.")
+                    Text("Ses lampes redeviennent simulées, ici et sur l’ordinateur jumelé.")
                 }
         }
         .transition(.opacity)

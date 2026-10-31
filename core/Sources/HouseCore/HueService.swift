@@ -46,7 +46,7 @@ public final class HueService: DeviceService {
 
     public var info: [String: Any] {
         guard let config else { return ["connected": false] }
-        return ["connected": true, "host": config.host, "name": config.name ?? "Hue Bridge", "bridgeId": config.bridgeId ?? ""]
+        return ["connected": true, "host": config.host, "name": config.name ?? "Pont Hue", "bridgeId": config.bridgeId ?? ""]
     }
 
     public var shareable: [String: Any]? {
@@ -81,7 +81,7 @@ public final class HueService: DeviceService {
     /// Asks the bridge at `host` for a key. Throws `ButtonNotPressed` until someone presses
     /// the round button on the bridge (it then accepts pairing for 30 seconds).
     public struct ButtonNotPressed: LocalizedError {
-        public var errorDescription: String? { "Press the round button on the Hue Bridge." }
+        public var errorDescription: String? { "Appuyez sur le bouton rond du pont Hue." }
     }
 
     public func pair(host raw: String, bridgeId: String? = nil, name: String? = nil) async throws {
@@ -103,15 +103,15 @@ public final class HueService: DeviceService {
         do {
             (data, _) = try await session.data(for: request)
         } catch {
-            throw ServiceFailure("No Hue Bridge answered at \(host): \(error.localizedDescription)")
+            throw ServiceFailure("Aucun pont Hue n’a répondu à \(host) : \(error.localizedDescription)")
         }
         let answer = (try? JSONSerialization.jsonObject(with: data) as? [[String: Any]])?.first ?? [:]
         if let error = answer["error"] as? [String: Any] {
             if (error["type"] as? Int) == 101 { throw ButtonNotPressed() }
-            throw ServiceFailure("The bridge said: \(error["description"] as? String ?? "error")")
+            throw ServiceFailure("Le pont a répondu : \(error["description"] as? String ?? "error")")
         }
         guard let key = (answer["success"] as? [String: Any])?["username"] as? String else {
-            throw ServiceFailure("The bridge at \(host) did not answer like a Hue Bridge")
+            throw ServiceFailure("L’appareil à \(host) ne répond pas comme un pont Hue")
         }
         var paired = Config(host: host, key: key, bridgeId: bridgeId, name: name, certificate: trust.fingerprint(for: host))
         config = paired
@@ -158,8 +158,8 @@ public final class HueService: DeviceService {
         for sensor in sensorList {
             guard let id = sensor["id"] as? String else { continue }
             let owner = (sensor["owner"] as? [String: Any])?["rid"] as? String ?? ""
-            var device = ServiceDevice(id: id, name: deviceName[owner] ?? "Hue sensor", kind: .sensor, room: roomOf[owner])
-            device.detail = "temperature sensor"
+            var device = ServiceDevice(id: id, name: deviceName[owner] ?? "Capteur Hue", kind: .sensor, room: roomOf[owner])
+            device.detail = "capteur de température"
             device.online = !offline.contains(owner)
             out.append(device)
         }
@@ -184,7 +184,7 @@ public final class HueService: DeviceService {
     }
 
     public func send(kind: DeviceKind, id: String, patch: [String: Any], state: [String: Any]) async throws {
-        guard kind == .light else { throw ServiceFailure("Hue has no air conditioners") }
+        guard kind == .light else { throw ServiceFailure("Hue n’a pas de climatiseurs") }
         let body = Self.lightBody(patch: DeviceKind.withPower(patch, state: state))
         guard !body.isEmpty else { return }
         let answer = try await call("PUT", "/clip/v2/resource/light/\(id)", body: body)
@@ -208,7 +208,7 @@ public final class HueService: DeviceService {
 
     static func device(fromLight light: [String: Any]) -> ServiceDevice? {
         guard let id = light["id"] as? String else { return nil }
-        let name = (light["metadata"] as? [String: Any])?["name"] as? String ?? "Hue light"
+        let name = (light["metadata"] as? [String: Any])?["name"] as? String ?? "Lumière Hue"
         var device = ServiceDevice(id: id, name: name, kind: .light)
         var caps: [String] = []
         if light["dimming"] != nil { caps.append("brightness") }
@@ -216,7 +216,8 @@ public final class HueService: DeviceService {
         if light["color"] != nil { caps.append("color") }
         device.capabilities = caps
         let archetype = (light["metadata"] as? [String: Any])?["archetype"] as? String ?? "light"
-        device.detail = "\(archetype.replacingOccurrences(of: "_", with: " ")) · " + (caps.isEmpty ? "on/off" : caps.joined(separator: ", "))
+        let capNames = ["brightness": "variation", "temp": "blanc", "color": "couleur"]
+        device.detail = "\(archetype.replacingOccurrences(of: "_", with: " ")) · " + (caps.isEmpty ? "marche/arrêt" : caps.map { capNames[$0] ?? $0 }.joined(separator: ", "))
         return device
     }
 
@@ -256,7 +257,7 @@ public final class HueService: DeviceService {
     }
 
     private func call(_ method: String, _ path: String, body: [String: Any]? = nil) async throws -> [String: Any] {
-        guard let config, let url = URL(string: "https://\(config.host)\(path)") else { throw ServiceFailure("Pair a Hue Bridge first") }
+        guard let config, let url = URL(string: "https://\(config.host)\(path)") else { throw ServiceFailure("Jumelez d’abord un pont Hue") }
         var request = URLRequest(url: url)
         request.httpMethod = method
         request.setValue(config.key, forHTTPHeaderField: "hue-application-key")
@@ -268,7 +269,7 @@ public final class HueService: DeviceService {
         do {
             (data, response) = try await session.data(for: request)
         } catch {
-            throw ServiceFailure("The Hue Bridge at \(config.host) did not answer: \(error.localizedDescription)")
+            throw ServiceFailure("Le pont Hue (\(config.host)) ne répond pas : \(error.localizedDescription)")
         }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         if status == 403 || status == 401 { throw ServiceFailure("The Hue Bridge no longer accepts this Mac’s key. Pair it again.") }

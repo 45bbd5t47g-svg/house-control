@@ -105,7 +105,7 @@ final class SmartLifeService: DeviceCloud {
     func beginLogin(userCode: String) async throws -> (token: String, qrContent: String) {
         let code = userCode.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !code.isEmpty, let encoded = code.addingPercentEncoding(withAllowedCharacters: .alphanumerics) else {
-            throw Failure(message: "Enter the User Code from the Smart Life app first.")
+            throw Failure(message: "Saisissez d’abord le code utilisateur de l’app Smart Life.")
         }
         let url = URL(string: "\(Self.loginHost)/v1.0/m/life/home-assistant/qrcode/tokens?clientid=\(Self.clientId)&usercode=\(encoded)&schema=\(Self.schema)")!
         var request = URLRequest(url: url, timeoutInterval: 12)
@@ -113,7 +113,7 @@ final class SmartLifeService: DeviceCloud {
         let json = try await Self.json(for: request)
         guard json["success"] as? Bool == true, let result = json["result"] as? [String: Any],
               let token = result["qrcode"] as? String else {
-            throw Failure(message: Self.explain(json, fallback: "Tuya did not accept this User Code."))
+            throw Failure(message: Self.explain(json, fallback: "Tuya n’a pas accepté ce code utilisateur."))
         }
         return (token, "tuyaSmart--qrLogin?token=\(token)")
     }
@@ -250,7 +250,7 @@ final class SmartLifeService: DeviceCloud {
                          body: [String: Any] = [:], refresh: Bool = true) async throws -> Any {
         reloadSession()
         if refresh { await refreshIfNeeded() }
-        guard let s = session else { throw Failure(message: "Not signed in to Smart Life") }
+        guard let s = session else { throw Failure(message: "Non connecté à Smart Life") }
 
         let rid = UUID().uuidString.lowercased()
         let hashKey = Transport.md5Hex(rid + s.refreshToken)
@@ -282,7 +282,7 @@ final class SmartLifeService: DeviceCloud {
 
         let json = try await Self.json(for: req)
         guard json["success"] as? Bool == true else {
-            throw Failure(message: Self.explain(json, fallback: "Smart Life request failed"), code: Self.code(of: json))
+            throw Failure(message: Self.explain(json, fallback: "La requête Smart Life a échoué"), code: Self.code(of: json))
         }
         guard let cipher = json["result"] as? String else { return json["result"] ?? NSNull() }
         let plain = try Transport.decrypt(cipher, secret: secret)
@@ -292,7 +292,7 @@ final class SmartLifeService: DeviceCloud {
     private static func json(for request: URLRequest) async throws -> [String: Any] {
         let (data, _) = try await URLSession.shared.data(for: request)
         guard let json = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            throw Failure(message: "Unexpected response from Tuya")
+            throw Failure(message: "Réponse inattendue de Tuya")
         }
         return json
     }
@@ -304,7 +304,7 @@ final class SmartLifeService: DeviceCloud {
     private static func explain(_ json: [String: Any], fallback: String) -> String {
         let code = code(of: json)
         // 2001: the cloud cannot reach the device (unplugged, or only paired over Bluetooth).
-        if code == "2001" { return "device is offline — Smart Life cannot reach it over Wi-Fi (code 2001)" }
+        if code == "2001" { return "appareil hors ligne — Smart Life ne peut pas le joindre en Wi-Fi (code 2001)" }
         let msg = json["msg"] as? String ?? fallback
         return code.isEmpty ? msg : "\(msg) (code \(code))"
     }
@@ -343,7 +343,7 @@ final class SmartLifeService: DeviceCloud {
 
         static func decrypt(_ cipher: String, secret: String) throws -> String {
             guard let data = Data(base64Encoded: cipher), data.count > 28 else {
-                throw Failure(message: "Could not decode the response from Smart Life")
+                throw Failure(message: "Impossible de lire la réponse de Smart Life")
             }
             let box = try AES.GCM.SealedBox(nonce: AES.GCM.Nonce(data: data.prefix(12)),
                                             ciphertext: data.dropFirst(12).dropLast(16), tag: data.suffix(16))

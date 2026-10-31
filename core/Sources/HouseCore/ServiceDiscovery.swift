@@ -98,7 +98,7 @@ public enum ServiceDiscovery {
            let list = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]] {
             out = list.compactMap { b in
                 guard let ip = b["internalipaddress"] as? String else { return nil }
-                return ["name": "Hue Bridge", "host": ip, "bridgeId": b["id"] as? String ?? ""]
+                return ["name": "Pont Hue", "host": ip, "bridgeId": b["id"] as? String ?? ""]
             }
         }
         return out

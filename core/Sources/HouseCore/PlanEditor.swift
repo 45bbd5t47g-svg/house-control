@@ -89,7 +89,7 @@ public struct PlanEditor {
         var out: [DeviceRef: String] = [:]
         for item in items {
             if let link = item.link { out[link] = item.name }
-            if let sensor = item.sensor { out[sensor] = "\(item.name) · room" }
+            if let sensor = item.sensor { out[sensor] = "\(item.name) · pièce" }
         }
         return out
     }
@@ -185,10 +185,10 @@ public struct PlanEditor {
     /// The fixture a lamp probably is, from its name.
     static func fixture(for name: String) -> String {
         let n = name.lowercased()
-        if n.contains("strip") || n.contains("лент") { return "strip" }
-        if n.contains("floor") || n.contains("торшер") { return "floor" }
-        if ["desk", "table", "bedside", "night", "насто", "ночн"].contains(where: n.contains) { return "table" }
-        if n.contains("pendant") || n.contains("люстр") { return "pendant" }
+        if ["strip", "лент", "ruban", "bandeau"].contains(where: n.contains) { return "strip" }
+        if ["floor", "торшер", "lampadaire"].contains(where: n.contains) { return "floor" }
+        if ["desk", "table", "bedside", "night", "насто", "ночн", "chevet", "bureau", "à poser", "veilleuse"].contains(where: n.contains) { return "table" }
+        if ["pendant", "люстр", "suspension", "lustre"].contains(where: n.contains) { return "pendant" }
         if n.contains("spot") { return "spots" }
         return "ceiling"
     }
@@ -291,7 +291,9 @@ public struct PlanEditor {
     }
 
     static func slug(_ text: String) -> String {
-        let s = text.lowercased().unicodeScalars.map { CharacterSet.alphanumerics.contains($0) && $0.isASCII ? String($0) : "-" }.joined()
+        // « Séjour » → « sejour » : les accents sont retirés avant de construire l'identifiant.
+        let folded = text.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "fr_FR"))
+        let s = folded.lowercased().unicodeScalars.map { CharacterSet.alphanumerics.contains($0) && $0.isASCII ? String($0) : "-" }.joined()
         let trimmed = s.split(separator: "-").joined(separator: "-")
         return trimmed.isEmpty ? "room" : trimmed
     }
@@ -307,14 +309,14 @@ public struct PlanEditor {
             "wallHeight": 2.6,
             "interiorWallHeight": 1.25,
             "camera": ["azimuth": 34, "elevation": 47],
-            "rooms": [["id": "living", "name": "Living room", "rect": [0.0, 0.0, 5.0, 4.0], "floor": "oak"]],
+            "rooms": [["id": "living", "name": "Salon", "rect": [0.0, 0.0, 5.0, 4.0], "floor": "oak"]],
             "openings": [[String: Any]](),
             "furniture": [[String: Any]](),
             "lights": [[String: Any]](),
             "acs": [[String: Any]](),
             "scenes": [
-                ["id": "bright", "name": "Bright", "icon": "sun", "lights": ["*": ["on": true, "brightness": 1]]],
-                ["id": "off", "name": "All off", "icon": "moon", "lights": ["*": ["on": false]], "acs": ["*": ["on": false]]],
+                ["id": "bright", "name": "Lumineux", "icon": "sun", "lights": ["*": ["on": true, "brightness": 1]]],
+                ["id": "off", "name": "Tout éteint", "icon": "moon", "lights": ["*": ["on": false]], "acs": ["*": ["on": false]]],
             ],
         ]
     }

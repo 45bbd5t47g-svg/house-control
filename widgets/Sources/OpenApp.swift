@@ -10,11 +10,11 @@ import Foundation
 enum AppScreen: String, AppEnum {
     case home, editor, settings
 
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Screen"
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Écran"
     static let caseDisplayRepresentations: [AppScreen: DisplayRepresentation] = [
-        .home: DisplayRepresentation(title: "Home", subtitle: "The home in 3D", image: .init(systemName: "house.fill")),
-        .editor: DisplayRepresentation(title: "Floor Plan", subtitle: "The editor", image: .init(systemName: "pencil.and.ruler.fill")),
-        .settings: DisplayRepresentation(title: "Settings", subtitle: "Connections, sync, quick actions", image: .init(systemName: "gearshape.fill")),
+        .home: DisplayRepresentation(title: "Maison", subtitle: "La maison en 3D", image: .init(systemName: "house.fill")),
+        .editor: DisplayRepresentation(title: "Plan", subtitle: "L’éditeur", image: .init(systemName: "pencil.and.ruler.fill")),
+        .settings: DisplayRepresentation(title: "Réglages", subtitle: "Connexions, synchro, actions rapides", image: .init(systemName: "gearshape.fill")),
     ]
 
     var symbol: String {
@@ -47,16 +47,16 @@ enum OpenAppRouter {
 
 @available(iOS 18.0, *)
 struct OpenHouseControlIntent: AppIntent {
-    static let title: LocalizedStringResource = "Open House Control"
-    static let description = IntentDescription("Opens House Control on the home, the floor plan editor or settings.")
+    static let title: LocalizedStringResource = "Ouvrir House Control"
+    static let description = IntentDescription("Ouvre House Control sur la maison, l’éditeur de plan ou les réglages.")
     static let openAppWhenRun = true
 
-    @Parameter(title: "Screen", default: .home) var screen: AppScreen
+    @Parameter(title: "Écran", default: .home) var screen: AppScreen
 
     init() {}
     init(screen: AppScreen) { self.screen = screen }
 
-    static var parameterSummary: some ParameterSummary { Summary("Open House Control on \(\.$screen)") }
+    static var parameterSummary: some ParameterSummary { Summary("Ouvrir House Control sur \(\.$screen)") }
 
     @MainActor
     func perform() async throws -> some IntentResult {

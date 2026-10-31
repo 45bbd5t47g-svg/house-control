@@ -4,6 +4,7 @@
 name: HouseControl
 options:
   bundleIdPrefix: io.github.0xprobabillity
+  developmentLanguage: fr
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
@@ -42,6 +43,8 @@ targets:
       path: Config/Info.plist
       properties:
         CFBundleDisplayName: House Control
+        CFBundleDevelopmentRegion: fr
+        CFBundleLocalizations: [fr]
         HouseAppGroup: $(HOUSE_APP_GROUP)
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -54,13 +57,13 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         UIUserInterfaceStyle: Dark
         ITSAppUsesNonExemptEncryption: false
-        NSLocalNetworkUsageDescription: House Control finds your Home Assistant and Hue Bridge on this Wi-Fi network, and your Mac or PC, to keep your floor plan the same on both.
+        NSLocalNetworkUsageDescription: "House Control trouve votre Home Assistant et votre pont Hue sur ce réseau Wi-Fi, ainsi que votre Mac ou PC, pour garder le même plan des deux côtés."
         NSBonjourServices: [_housecontrol._tcp, _hue._tcp, _home-assistant._tcp]
-        NSHomeKitUsageDescription: House Control shows the lamps, air conditioners and thermometers of your homes in its 3D view and switches them for you.
+        NSHomeKitUsageDescription: "House Control affiche les lampes, climatiseurs et thermomètres de vos maisons dans sa vue 3D et les pilote pour vous."
         # Home Assistant answers plain HTTP on the local network, the Hue Bridge HTTPS with its own certificate.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
-        NSCameraUsageDescription: The camera reads the pairing code shown by House Control on your Mac or PC.
+        NSCameraUsageDescription: "L’appareil photo lit le code de jumelage affiché par House Control sur votre Mac ou PC."
         CFBundleURLTypes:
           - CFBundleURLName: io.github.0xprobabillity.HouseControl.pair
             CFBundleURLSchemes: [housecontrol]

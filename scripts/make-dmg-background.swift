@@ -62,20 +62,20 @@ func render(scale: CGFloat) -> NSBitmapImageRep {
     ctx.scaleBy(x: 1, y: -1)
     let style = NSMutableParagraphStyle()
     style.alignment = .center
-    let caption = NSAttributedString(string: "Drag House Control into Applications", attributes: [
+    let caption = NSAttributedString(string: "Glissez House Control dans Applications", attributes: [
         .font: NSFont.systemFont(ofSize: 15, weight: .semibold),
         .foregroundColor: NSColor(red: 0.10, green: 0.11, blue: 0.16, alpha: 0.9),
         .paragraphStyle: style,
     ])
     caption.draw(in: CGRect(x: 0, y: 84, width: size.width, height: 22))
-    let hint = NSAttributedString(string: "Then open it from Applications and look for the house in the menu bar.", attributes: [
+    let hint = NSAttributedString(string: "Ouvrez-la ensuite depuis Applications et cherchez la maison dans la barre des menus.", attributes: [
         .font: NSFont.systemFont(ofSize: 12),
         .foregroundColor: NSColor(red: 0.10, green: 0.11, blue: 0.16, alpha: 0.5),
         .paragraphStyle: style,
     ])
     hint.draw(in: CGRect(x: 0, y: 62, width: size.width, height: 18))
     // The app is not notarized (no Developer ID), so macOS stops its first launch once.
-    let firstRun = NSAttributedString(string: "First launch: System Settings → Privacy & Security → Open Anyway.", attributes: [
+    let firstRun = NSAttributedString(string: "Premier lancement : Réglages Système → Confidentialité et sécurité → Ouvrir quand même.", attributes: [
         .font: NSFont.systemFont(ofSize: 12, weight: .medium),
         .foregroundColor: NSColor(red: 0.62, green: 0.36, blue: 0.08, alpha: 0.85),
         .paragraphStyle: style,

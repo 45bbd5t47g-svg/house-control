@@ -118,7 +118,7 @@ public final class AgentGateway {
             return .notFound
         }
         segments.removeFirst()
-        guard admit() else { return .text("Too many requests. Wait a minute.\n", status: 429) }
+        guard admit() else { return .text("Trop de requêtes. Patientez une minute.\n", status: 429) }
         let client = clientName(request)
 
         switch (request.method, segments.first ?? "") {
@@ -182,7 +182,7 @@ public final class AgentGateway {
         if s.contains("mistral") || s.contains("le chat") { return "Le Chat" }
         if s.contains("grok") || s.contains("xai") { return "Grok" }
         if s.contains("inspector") { return "MCP Inspector" }
-        return "AI agent"
+        return "Agent IA"
     }
 
     private func record(_ client: String, _ title: String, ok: Bool = true, quiet: Bool = false) {
@@ -192,7 +192,7 @@ public final class AgentGateway {
     // MARK: - Backend
 
     private func ask(_ request: [String: Any]) async throws -> [String: Any] {
-        guard let backend else { throw GatewayError("House Control is not ready yet. Try again in a moment.") }
+        guard let backend else { throw GatewayError("House Control n’est pas encore prêt. Réessayez dans un instant.") }
         var request = request
         request["permissions"] = permissions.json
         request["base"] = linkURL
@@ -218,8 +218,8 @@ public final class AgentGateway {
             }
             return result
         } catch {
-            record(client, "\(tool) failed: \(error.localizedDescription)", ok: false)
-            return ["content": [["type": "text", "text": "Error: \(error.localizedDescription)"]], "isError": true]
+            record(client, "Échec — \(tool) : \(error.localizedDescription)", ok: false)
+            return ["content": [["type": "text", "text": "Erreur : \(error.localizedDescription)"]], "isError": true]
         }
     }
 
@@ -228,10 +228,10 @@ public final class AgentGateway {
     private func guide(client: String) async -> HTTPResponse {
         do {
             let result = try await ask(["op": "guide"])
-            record(client, "Read the guide", quiet: true)
+            record(client, "A lu le guide", quiet: true)
             return .text(result["text"] as? String ?? "", type: "text/markdown; charset=utf-8")
         } catch {
-            return .text("House Control is not ready: \(error.localizedDescription)\n", status: 503)
+            return .text("House Control n’est pas prêt : \(error.localizedDescription)\n", status: 503)
         }
     }
 
@@ -244,7 +244,7 @@ public final class AgentGateway {
             return .text(result["text"] as? String ?? "", status: result["status"] as? Int ?? 200,
                          type: "text/markdown; charset=utf-8")
         } catch {
-            return .text("House Control is not ready: \(error.localizedDescription)\n", status: 503)
+            return .text("House Control n’est pas prêt : \(error.localizedDescription)\n", status: 503)
         }
     }
 
@@ -263,13 +263,13 @@ public final class AgentGateway {
         var arguments: [String: Any] = [:]
         if !request.body.isEmpty {
             guard let json = try? JSONSerialization.jsonObject(with: request.body) as? [String: Any] else {
-                return .json(["error": "The body must be a JSON object."], status: 400)
+                return .json(["error": "Le corps de la requête doit être un objet JSON."], status: 400)
             }
             arguments = json
         }
         if name == "call" {
             guard let named = arguments["tool"] as? String else {
-                return .json(["error": "POST /api/call takes {\"tool\": \"…\", \"arguments\": {…}}."], status: 400)
+                return .json(["error": "POST /api/call attend {\"tool\": \"…\", \"arguments\": {…}}."], status: 400)
             }
             tool = named
             arguments = arguments["arguments"] as? [String: Any] ?? [:]
@@ -299,7 +299,7 @@ public final class AgentGateway {
                         "summary": tool["title"] ?? name,
                         "description": tool["description"] ?? "",
                         "requestBody": ["required": false, "content": ["application/json": ["schema": tool["inputSchema"] ?? ["type": "object"]]]],
-                        "responses": ["200": ["description": "Done", "content": ["application/json": ["schema": [
+                        "responses": ["200": ["description": "Fait", "content": ["application/json": ["schema": [
                             "type": "object",
                             "properties": ["ok": ["type": "boolean"], "result": ["type": "string"], "data": ["type": "object"]],
                         ]]]]],
@@ -309,7 +309,7 @@ public final class AgentGateway {
             return .json([
                 "openapi": "3.1.0",
                 "info": ["title": "House Control", "version": Self.version,
-                         "description": "Control the lights and air conditioners of a home and edit its 3D floor plan. Read GET / (the guide) first."],
+                         "description": "Piloter les lumières et les climatiseurs d’une maison et modifier son plan 3D. Lisez d’abord GET / (le guide)."],
                 "servers": [["url": linkURL]],
                 "paths": paths,
             ])
@@ -337,11 +337,11 @@ public final class AgentGateway {
                 let info = params["clientInfo"] as? [String: Any]
                 let raw = [info?["title"], info?["name"]].compactMap { $0 as? String }.first ?? ""
                 var name = raw.isEmpty ? client : Self.friendlyName(raw)
-                if name == "AI agent", !raw.isEmpty { name = raw }
+                if name == "Agent IA", !raw.isEmpty { name = raw }
                 let session = UUID().uuidString.lowercased()
                 sessions[session] = name
                 newSession = session
-                record(name, "Connected", quiet: true)
+                record(name, "Connecté", quiet: true)
                 let asked = params["protocolVersion"] as? String ?? ""
                 let instructions = (try? await ask(["op": "instructions"]))?["text"] as? String ?? ""
                 return Self.rpcResult(id, [

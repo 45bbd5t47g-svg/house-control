@@ -98,7 +98,7 @@ public final class SmartLifePlatform: LinkedCloud {
 
     /// The account's devices as Tuya reports them (with their data point codes).
     public func listDevices() async throws -> [[String: Any]] {
-        guard let cloud = active else { throw SmartLifeService.Failure(message: "Connect Smart Life first") }
+        guard let cloud = active else { throw SmartLifeService.Failure(message: "Connectez d’abord Smart Life") }
         return try await cloud.listDevices()
     }
 

@@ -174,7 +174,7 @@ final class AgentTests: XCTestCase {
         XCTAssertEqual(AgentGateway.friendlyName("Mozilla/5.0 AppleWebKit/537.36; compatible; ChatGPT-User/1.0; +https://openai.com/bot"), "ChatGPT")
         XCTAssertEqual(AgentGateway.friendlyName("Claude-User (claude-code/2.1)"), "Claude Code")
         XCTAssertEqual(AgentGateway.friendlyName("openai-mcp"), "ChatGPT")
-        XCTAssertEqual(AgentGateway.friendlyName("python-httpx/0.27"), "AI agent")
+        XCTAssertEqual(AgentGateway.friendlyName("python-httpx/0.27"), "Agent IA")
     }
 
     // MARK: - HTTP

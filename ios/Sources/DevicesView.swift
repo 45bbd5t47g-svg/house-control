@@ -68,20 +68,20 @@ struct DevicesView: View {
                     }
                     if editor.items.isEmpty {
                         Card(padding: 16) {
-                            Text("This home has no lamps or air conditioners yet. Add your devices to a room, or draw them in the editor.")
+                            Text("Cette maison n’a encore ni lampe ni climatiseur. Ajoutez vos appareils à une pièce, ou dessinez-les dans l’éditeur.")
                                 .font(.system(size: 15)).foregroundStyle(Theme.muted)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
                 if model.hasAnyConnection {
-                    Button { adding = true } label: { Label("Add devices to a room", systemImage: "plus") }
+                    Button { adding = true } label: { Label("Ajouter des appareils à une pièce", systemImage: "plus") }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(!catalog.loaded)
                 }
                 Footnote(text: model.activePlan != "custom"
-                         ? "Linking a device turns this demo into your own home, saved on this iPhone."
-                         : model.macName.map { "Changes are saved at once and reach \($0)." } ?? "Changes are saved at once.")
+                         ? "Relier un appareil transforme cette démo en votre propre maison, enregistrée sur cet iPhone."
+                         : model.macName.map { "Les modifications sont enregistrées aussitôt et arrivent sur \($0)." } ?? "Les modifications sont enregistrées aussitôt.")
             }
             .padding(.horizontal, 18)
             .padding(.top, 8)
@@ -89,7 +89,7 @@ struct DevicesView: View {
             .readableWidth()
         }
         .background(Theme.background)
-        .navigationTitle("Devices")
+        .navigationTitle("Appareils")
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(Theme.background, for: .navigationBar)
         .toolbar {
@@ -107,7 +107,7 @@ struct DevicesView: View {
             }
         }
         .sheet(item: $pickingSensor) { item in
-            DevicePicker(title: "\(item.name) · room temperature", kind: "sensor", current: item.sensor,
+            DevicePicker(title: "\(item.name) · température de la pièce", kind: "sensor", current: item.sensor,
                          used: editor?.usedDevices ?? [:], catalog: catalog,
                          include: { $0.service != "smartlife" || item.link?.service == "smartlife" }) { device in
                 model.editPlan { $0.setSensor(item.id, to: device?.raw) }
@@ -129,8 +129,8 @@ struct DevicesView: View {
             HStack(alignment: .top, spacing: 14) {
                 IconBadge(symbol: "link", tint: Theme.warm)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Nothing connected yet").font(.system(size: 16.5, weight: .semibold)).foregroundStyle(Theme.text)
-                    Text("Connect Smart Life, Home Assistant, Philips Hue or Apple Home in Settings first; their devices then appear here to choose from.")
+                    Text("Rien n’est encore connecté").font(.system(size: 16.5, weight: .semibold)).foregroundStyle(Theme.text)
+                    Text("Connectez d’abord Smart Life, Home Assistant, Philips Hue ou Apple Home dans Réglages : leurs appareils apparaîtront ici, au choix.")
                         .font(.system(size: 14)).foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -168,11 +168,11 @@ struct DevicesView: View {
                         Image(systemName: ConnectionLook.symbol(link.service))
                             .font(.system(size: 11, weight: .semibold))
                             .foregroundStyle(ConnectionLook.tint(link.service))
-                        Text(device?.name ?? (catalog.loaded ? "Not found right now" : ConnectionLook.title(link.service)))
+                        Text(device?.name ?? (catalog.loaded ? "Introuvable pour l’instant" : ConnectionLook.title(link.service)))
                             .foregroundStyle(device == nil && catalog.loaded ? Theme.red : Theme.muted)
-                        if let device, !device.online { Text("· offline").foregroundStyle(Theme.red) }
+                        if let device, !device.online { Text("· hors ligne").foregroundStyle(Theme.red) }
                     } else {
-                        Text("Simulated").foregroundStyle(Theme.faint)
+                        Text("Simulé").foregroundStyle(Theme.faint)
                     }
                 }
                 .font(.system(size: 13.5))
@@ -184,15 +184,15 @@ struct DevicesView: View {
         .padding(.horizontal, 14)
         .frame(minHeight: 66)
         .accessibilityElement(children: .combine)
-        .accessibilityHint("Choose the real device")
+        .accessibilityHint("Choisir l’appareil réel")
     }
 
     private func sensorRow(_ item: PlanEditor.Item) -> some View {
         HStack(spacing: 10) {
             Image(systemName: "thermometer.medium").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.muted)
-            Text("Room temperature").font(.system(size: 14)).foregroundStyle(Theme.muted)
+            Text("Température de la pièce").font(.system(size: 14)).foregroundStyle(Theme.muted)
             Spacer(minLength: 8)
-            Text(catalog.device(item.sensor)?.name ?? (item.sensor == nil ? "Estimated" : "Not found right now"))
+            Text(catalog.device(item.sensor)?.name ?? (item.sensor == nil ? "Estimée" : "Introuvable pour l’instant"))
                 .font(.system(size: 14)).foregroundStyle(Theme.faint).lineLimit(1)
             Image(systemName: "chevron.right").font(.system(size: 12, weight: .semibold)).foregroundStyle(Theme.faint)
         }
@@ -224,7 +224,7 @@ struct DevicePicker: View {
         NavigationStack {
             List {
                 Section {
-                    option(nil, name: kind == "sensor" ? "None — estimated" : "Not linked — simulated", detail: nil, symbol: "circle.dashed")
+                    option(nil, name: kind == "sensor" ? "Aucun — estimée" : "Non relié — simulé", detail: nil, symbol: "circle.dashed")
                 }
                 ForEach(["smartlife", "homeassistant", "hue", "homekit"], id: \.self) { service in
                     let list = candidates.filter { $0.service == service }
@@ -238,18 +238,18 @@ struct DevicePicker: View {
                 }
                 if catalog.loaded, candidates.isEmpty {
                     Section {
-                        Text(search.isEmpty ? "None of your connected platforms has a device of this kind." : "Nothing matches “\(search)”.")
+                        Text(search.isEmpty ? "Aucune de vos plateformes connectées n’a d’appareil de ce type." : "Rien ne correspond à « \(search) ».")
                             .foregroundStyle(Theme.muted)
                     }
                 }
             }
             .scrollContentBackground(.hidden)
             .background(Theme.background)
-            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search devices")
+            .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Rechercher des appareils")
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Annuler") { dismiss() } }
             }
             .overlay { if catalog.loading && !catalog.loaded { ProgressView().tint(Theme.muted) } }
         }
@@ -260,8 +260,8 @@ struct DevicePicker: View {
 
     private func detailLine(_ device: RealDevice) -> String? {
         var parts = [device.detail]
-        if !device.online { parts.append("offline") }
-        if let user = used[device.ref], device.ref != current { parts.append("used by \(user)") }
+        if !device.online { parts.append("hors ligne") }
+        if let user = used[device.ref], device.ref != current { parts.append("utilisé par \(user)") }
         let line = parts.filter { !$0.isEmpty }.joined(separator: " · ")
         return line.isEmpty ? nil : line
     }
@@ -313,41 +313,41 @@ struct AddDevicesView: View {
         NavigationStack {
             List {
                 Section {
-                    Picker("Room", selection: $room) {
+                    Picker("Pièce", selection: $room) {
                         ForEach(rooms) { Text($0.name).tag($0.id) }
-                        Text("New room…").tag(Self.newRoomTag)
+                        Text("Nouvelle pièce…").tag(Self.newRoomTag)
                     }
                     .tint(Theme.accent)
                     if room == Self.newRoomTag {
-                        TextField("Room name", text: $newRoom)
+                        TextField("Nom de la pièce", text: $newRoom)
                             .textInputAutocapitalization(.words)
                     }
                 } footer: {
-                    Text("They are spread over the room; drag them into place later in the editor.")
+                    Text("Ils sont répartis dans la pièce ; mettez-les en place plus tard dans l’éditeur.")
                 }
                 .listRowBackground(Theme.surface)
 
                 ForEach(["light", "ac"], id: \.self) { kind in
                     let list = candidates.filter { $0.kind == kind }
                     if !list.isEmpty {
-                        Section(kind == "ac" ? "Air conditioners" : "Lights and plugs") {
+                        Section(kind == "ac" ? "Climatiseurs" : "Lumières et prises") {
                             ForEach(list) { device in row(device) }
                         }
                     }
                 }
                 Section {
-                    Toggle("Show devices already in the plan", isOn: $showAll).tint(Theme.accent)
+                    Toggle("Afficher les appareils déjà dans le plan", isOn: $showAll).tint(Theme.accent)
                 }
                 .listRowBackground(Theme.surface)
             }
             .scrollContentBackground(.hidden)
             .background(Theme.background)
-            .navigationTitle("Add devices")
+            .navigationTitle("Ajouter des appareils")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Annuler") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(chosen.isEmpty ? "Add" : "Add \(chosen.count)") { add() }
+                    Button(chosen.isEmpty ? "Ajouter" : "Ajouter \(chosen.count)") { add() }
                         .fontWeight(.semibold)
                         .disabled(chosen.isEmpty || (room == Self.newRoomTag && newRoom.trimmingCharacters(in: .whitespaces).isEmpty))
                 }
@@ -372,8 +372,8 @@ struct AddDevicesView: View {
                     .contentTransition(.symbolEffect(.replace))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(device.name).foregroundStyle(Theme.text)
-                    Text([ConnectionLook.title(device.service), device.detail, device.online ? nil : "offline",
-                          used[device.ref].map { "in the plan as \($0)" }]
+                    Text([ConnectionLook.title(device.service), device.detail, device.online ? nil : "hors ligne",
+                          used[device.ref].map { "dans le plan : \($0)" }]
                         .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · "))
                         .font(.system(size: 13)).foregroundStyle(Theme.faint).lineLimit(2)
                 }

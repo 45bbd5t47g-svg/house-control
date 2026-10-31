@@ -5,7 +5,7 @@ import HouseCore
 /// One entry of the menu that opens when the app's icon is pressed and held.
 struct QuickAction: Identifiable, Hashable {
     enum Group: String, CaseIterable {
-        case scenes = "Scenes", home = "Whole home", lights = "Lights", climate = "Air conditioners"
+        case scenes = "Scènes", home = "Toute la maison", lights = "Lumières", climate = "Climatiseurs"
     }
 
     /// "scene:cozy", "lights:off", "lights:on", "light:<id>", "ac:<id>": stored, and carried by the icon's menu item.
@@ -31,10 +31,10 @@ struct QuickAction: Identifiable, Hashable {
     /// Everything the home offers, in the order the editor lists it.
     static func catalog(for home: HomeSnapshot) -> [QuickAction] {
         var out = home.scenes.map {
-            QuickAction(id: "scene:\($0.id)", title: $0.name, subtitle: "Scene", symbol: $0.symbol, group: .scenes)
+            QuickAction(id: "scene:\($0.id)", title: $0.name, subtitle: "Scène", symbol: $0.symbol, group: .scenes)
         }
-        out.append(QuickAction(id: "lights:off", title: "All Lights Off", subtitle: home.name, symbol: "lightbulb.slash", group: .home))
-        out.append(QuickAction(id: "lights:on", title: "All Lights On", subtitle: home.name, symbol: "lightbulb.2.fill", group: .home))
+        out.append(QuickAction(id: "lights:off", title: "Tout éteindre", subtitle: home.name, symbol: "lightbulb.slash", group: .home))
+        out.append(QuickAction(id: "lights:on", title: "Tout allumer", subtitle: home.name, symbol: "lightbulb.2.fill", group: .home))
         for light in home.lights {
             out.append(QuickAction(id: "light:\(light.id)", title: light.name, subtitle: home.room(light.room)?.name,
                                    symbol: light.symbol, group: .lights))
@@ -165,7 +165,7 @@ struct QuickActionsView: View {
             }
             Section {
                 if quick.chosen.isEmpty {
-                    Text("Nothing yet: add up to four below.")
+                    Text("Rien pour l’instant : ajoutez-en jusqu’à quatre ci-dessous.")
                         .font(.system(size: 14.5)).foregroundStyle(Theme.muted)
                         .listRowBackground(Theme.surface)
                 }
@@ -177,9 +177,9 @@ struct QuickActionsView: View {
                 .onMove { quick.chosen.move(fromOffsets: $0, toOffset: $1) }
                 .onDelete { quick.chosen.remove(atOffsets: $0) }
             } header: {
-                header("On the icon · \(quick.chosen.count) of \(QuickActions.limit)")
+                header("Sur l’icône · \(quick.chosen.count) sur \(QuickActions.limit)")
             } footer: {
-                Text("Press and hold House Control on the Home Screen. Drag to reorder, swipe to remove.")
+                Text("Maintenez le doigt sur House Control dans l’écran d’accueil. Faites glisser pour réordonner, balayez pour supprimer.")
                     .font(.system(size: 13)).foregroundStyle(Theme.faint)
             }
             ForEach(QuickAction.Group.allCases, id: \.self) { group in
@@ -196,7 +196,7 @@ struct QuickActionsView: View {
         .environment(\.editMode, .constant(.active))
         .scrollContentBackground(.hidden)
         .background(Theme.background)
-        .navigationTitle("Quick Actions")
+        .navigationTitle("Actions rapides")
         .navigationBarTitleDisplayMode(.inline)
         .animation(.snappy, value: quick.chosen)
     }
@@ -224,7 +224,7 @@ struct QuickActionsView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(full)
-                .accessibilityLabel("Add \(action.title)")
+                .accessibilityLabel("Ajouter \(action.title)")
             }
         }
         .padding(.vertical, 3)
@@ -262,7 +262,7 @@ private struct IconPreview: View {
                     .frame(height: 46)
                 }
                 if items.isEmpty {
-                    Text("No quick actions").font(.system(size: 14)).foregroundStyle(Theme.faint).frame(height: 46)
+                    Text("Aucune action rapide").font(.system(size: 14)).foregroundStyle(Theme.faint).frame(height: 46)
                 }
             }
             .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -270,6 +270,6 @@ private struct IconPreview: View {
         }
         .padding(.vertical, 12)
         .accessibilityElement(children: .combine)
-        .accessibilityLabel("Preview: \(items.map(\.title).joined(separator: ", "))")
+        .accessibilityLabel("Aperçu : \(items.map(\.title).joined(separator: ", "))")
     }
 }

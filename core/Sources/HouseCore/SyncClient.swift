@@ -194,7 +194,7 @@ public final class SyncClient {
                 if case .failed = state { self.scheduleRetry() }
                 // No permission to use the local network: say so instead of searching forever.
                 if case .waiting(let error) = state, case .dns(let code) = error, code == DNSServiceErrorType(kDNSServiceErr_PolicyDenied) {
-                    self.set(.failed("Allow House Control to use the local network in Settings → Privacy & Security → Local Network."))
+                    self.set(.failed("Autorisez House Control à utiliser le réseau local dans Réglages → Confidentialité et sécurité → Réseau local."))
                 }
             }
         }
@@ -225,7 +225,7 @@ public final class SyncClient {
             self.channel = nil
             // The handshake fails when the Mac's key was reset since this phone was paired.
             if case .some(.tls) = error {
-                self.set(.failed("\(pairing.name) did not accept this pairing. Pair again on the computer: Pair Phone… (Pair iPhone… in older versions) in House Control's menu"))
+                self.set(.failed("\(pairing.name) n’a pas accepté ce jumelage. Jumelez à nouveau depuis l’ordinateur : Jumeler un téléphone… (Pair Phone… ou Pair iPhone… dans les anciennes versions) dans le menu de House Control"))
             } else if self.running {
                 self.set(.searching)
             }

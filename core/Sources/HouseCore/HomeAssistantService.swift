@@ -57,7 +57,7 @@ public final class HomeAssistantService: DeviceService {
     public func connect(url raw: String, token: String) async throws {
         let url = try Self.normalize(raw)
         let token = token.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !token.isEmpty else { throw ServiceFailure("Paste a long-lived access token (your profile in Home Assistant → Security).") }
+        guard !token.isEmpty else { throw ServiceFailure("Collez un jeton d’accès longue durée (votre profil dans Home Assistant → Sécurité).") }
         var candidate = Config(url: url, token: token)
         let about = try await request("GET", "/api/config", config: candidate) as? [String: Any] ?? [:]
         candidate.name = about["location_name"] as? String
@@ -93,11 +93,11 @@ public final class HomeAssistantService: DeviceService {
     /// "homeassistant.local:8123" → "http://homeassistant.local:8123".
     static func normalize(_ raw: String) throws -> String {
         var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !s.isEmpty else { throw ServiceFailure("Enter the address of your Home Assistant, for example http://homeassistant.local:8123") }
+        guard !s.isEmpty else { throw ServiceFailure("Saisissez l’adresse de votre Home Assistant, par exemple http://homeassistant.local:8123") }
         if !s.contains("://") { s = "http://" + s }
         while s.hasSuffix("/") { s.removeLast() }
         guard let url = URL(string: s), url.host != nil, ["http", "https"].contains(url.scheme ?? "") else {
-            throw ServiceFailure("“\(raw)” is not a web address")
+            throw ServiceFailure("« \(raw) » n’est pas une adresse web")
         }
         if url.port == nil, url.scheme == "http", (url.host ?? "").hasSuffix(".local") || url.host == "homeassistant" {
             s += ":8123" // Home Assistant's default port, which people leave out
@@ -165,20 +165,20 @@ public final class HomeAssistantService: DeviceService {
             device = ServiceDevice(id: id, name: name, kind: .light)
             let modes = attributes["supported_color_modes"] as? [String] ?? []
             device.capabilities = lightCapabilities(modes)
-            device.detail = "light · " + (modes.isEmpty ? "on/off" : modes.joined(separator: ", "))
+            device.detail = "lumière · " + (modes.isEmpty ? "marche/arrêt" : modes.joined(separator: ", "))
         case "switch":
             device = ServiceDevice(id: id, name: name, kind: .light)
-            device.detail = "switch · on/off"
+            device.detail = "interrupteur · marche/arrêt"
         case "climate":
             device = ServiceDevice(id: id, name: name, kind: .ac)
             if let lo = attributes.double("min_temp"), let hi = attributes.double("max_temp") {
                 device.range = (max(lo, 10), min(hi, 32))
             }
-            device.detail = "climate · " + (attributes["hvac_modes"] as? [String] ?? []).joined(separator: ", ")
+            device.detail = "climatiseur · " + (attributes["hvac_modes"] as? [String] ?? []).joined(separator: ", ")
         case "sensor":
             guard isTemperature(attributes) else { return nil }
             device = ServiceDevice(id: id, name: name, kind: .sensor)
-            device.detail = "temperature sensor"
+            device.detail = "capteur de température"
         default:
             return nil
         }
@@ -326,7 +326,7 @@ public final class HomeAssistantService: DeviceService {
     private func request(_ method: String, _ path: String, body: [String: Any]? = nil,
                          raw: Bool = false, config: Config? = nil) async throws -> Any? {
         guard let config = config ?? self.config, let url = URL(string: config.url + path) else {
-            throw ServiceFailure("Connect Home Assistant first")
+            throw ServiceFailure("Connectez d’abord Home Assistant")
         }
         var request = URLRequest(url: url)
         request.httpMethod = method
@@ -339,16 +339,16 @@ public final class HomeAssistantService: DeviceService {
         do {
             (data, response) = try await session.data(for: request)
         } catch {
-            throw ServiceFailure("Home Assistant at \(config.url) did not answer: \(error.localizedDescription)")
+            throw ServiceFailure("Home Assistant (\(config.url)) ne répond pas : \(error.localizedDescription)")
         }
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
         switch status {
         case 200..<300: break
-        case 401, 403: throw ServiceFailure("Home Assistant refused the token. Create a new long-lived access token and connect again.")
-        case 404: throw ServiceFailure("Home Assistant does not know \(path). Is the API enabled?")
+        case 401, 403: throw ServiceFailure("Home Assistant a refusé le jeton. Créez un nouveau jeton d’accès longue durée et reconnectez-vous.")
+        case 404: throw ServiceFailure("Home Assistant ne connaît pas \(path). L’API est-elle activée ?")
         default:
             let text = String(data: data, encoding: .utf8)?.prefix(200) ?? ""
-            throw ServiceFailure("Home Assistant answered \(status) \(text)")
+            throw ServiceFailure("Home Assistant a répondu \(status) \(text)")
         }
         if raw { return String(data: data, encoding: .utf8) }
         return data.isEmpty ? nil : try? JSONSerialization.jsonObject(with: data)

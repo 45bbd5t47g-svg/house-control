@@ -119,9 +119,9 @@ public final class HomeKitService: NSObject, DeviceService {
     }
 
     public func devices() async throws -> [ServiceDevice] {
-        guard manager != nil else { throw ServiceFailure("Turn on Apple Home first") }
+        guard manager != nil else { throw ServiceFailure("Activez d’abord Apple Home") }
         await untilReady()
-        guard authorized else { throw ServiceFailure("House Control may not use your Home data. Allow it in Settings → Privacy & Security → HomeKit.") }
+        guard authorized else { throw ServiceFailure("House Control n’a pas accès à vos données Maison. Autorisez-le dans Réglages → Confidentialité et sécurité → HomeKit.") }
         let several = (manager?.homes.count ?? 0) > 1
         return entries().map { entry in
             let characteristics = Set(names(entry.service).keys)
@@ -171,9 +171,9 @@ public final class HomeKitService: NSObject, DeviceService {
 
     public func send(kind: DeviceKind, id: String, patch: [String: Any], state: [String: Any]) async throws {
         guard let entry = entries().first(where: { $0.service.uniqueIdentifier.uuidString == id }) else {
-            throw ServiceFailure("This device is no longer in Apple Home")
+            throw ServiceFailure("Cet appareil n’est plus dans Apple Home")
         }
-        guard entry.accessory.isReachable else { throw ServiceFailure("\(entry.accessory.name) is not responding") }
+        guard entry.accessory.isReachable else { throw ServiceFailure("\(entry.accessory.name) ne répond pas") }
         let characteristics = names(entry.service)
         var limits: [String: (Double, Double)] = [:]
         for (name, c) in characteristics {
@@ -190,7 +190,7 @@ public final class HomeKitService: NSObject, DeviceService {
             do {
                 try await characteristic.writeValue(value)
             } catch {
-                throw ServiceFailure("\(entry.accessory.name): \(error.localizedDescription)")
+                throw ServiceFailure("\(entry.accessory.name) : \(error.localizedDescription)")
             }
         }
     }

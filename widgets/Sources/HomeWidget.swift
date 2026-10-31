@@ -12,8 +12,8 @@ struct HomeWidget: Widget {
         StaticConfiguration(kind: Self.kind, provider: HomeProvider()) { entry in
             HomeWidgetView(entry: entry)
         }
-        .configurationDisplayName("Home")
-        .description("Your home in 3D, lit the way it is right now. Tap a lamp in the large sizes to switch it.")
+        .configurationDisplayName("Maison")
+        .description("Votre maison en 3D, éclairée comme en ce moment. Dans les grands formats, touchez une lampe pour l’allumer ou l’éteindre.")
         .supportedFamilies(Self.families)
     }
 
@@ -127,7 +127,7 @@ struct HomeWidgetView: View {
                 .widgetAccentable(ac.on)
             VStack(alignment: .leading, spacing: 0) {
                 Text(ac.name).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Palette.text).lineLimit(1)
-                Text(ac.on ? "\(ac.modeName)\(ac.roomText.map { " · room \($0)" } ?? "")" : "Off\(ac.roomText.map { " · room \($0)" } ?? "")")
+                Text(ac.on ? "\(ac.modeName)\(ac.roomText.map { " · pièce \($0)" } ?? "")" : "Arrêt\(ac.roomText.map { " · pièce \($0)" } ?? "")")
                     .font(.system(size: 11, weight: .medium)).foregroundStyle(Palette.faint).lineLimit(1)
             }
             Spacer(minLength: 4)
@@ -160,14 +160,14 @@ struct HomeWidgetView: View {
             }
             .frame(maxWidth: .infinity)
             VStack(alignment: .leading, spacing: 8) {
-                Caption("Scenes")
+                Caption("Scènes")
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)],
                           spacing: 6) {
                     ForEach(home.scenes.prefix(6)) { scene in
                         SceneTile(scene: scene, active: scene.id == home.scene, compact: true).frame(height: 50)
                     }
                 }
-                Caption("Rooms").padding(.top, 2)
+                Caption("Pièces").padding(.top, 2)
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 6), GridItem(.flexible(), spacing: 6)], spacing: 6) {
                     ForEach(home.roomsWithLights.prefix(6)) { room in roomRow(room, home) }
                 }
@@ -188,7 +188,7 @@ struct HomeWidgetView: View {
                     .widgetAccentable(!on.isEmpty)
                 Text(room.name).font(.system(size: 12.5, weight: .semibold)).foregroundStyle(Palette.text).lineLimit(1)
                 Spacer(minLength: 2)
-                Text(on.isEmpty ? "Off" : "\(on.count)/\(lights.count)")
+                Text(on.isEmpty ? "Éteint" : "\(on.count)/\(lights.count)")
                     .font(.system(size: 11.5, weight: .medium)).foregroundStyle(on.isEmpty ? Palette.faint : Palette.warm)
             }
             .padding(.horizontal, 10)
@@ -196,6 +196,6 @@ struct HomeWidgetView: View {
             .background(Palette.glass, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("\(room.name): \(on.isEmpty ? "lights off" : "\(on.count) lights on")")
+        .accessibilityLabel("\(room.name) : \(on.isEmpty ? "lumières éteintes" : "\(on.count) \(on.count > 1 ? "lumières allumées" : "lumière allumée")")")
     }
 }

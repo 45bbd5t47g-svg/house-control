@@ -97,7 +97,7 @@ final class AgentController: NSObject, AgentBackend {
                     self.tunnel.start(port: port)
                 }
             case .failure(let error):
-                self.fail("The local server could not start: \(error.localizedDescription)")
+                self.fail("Le serveur local n’a pas pu démarrer : \(error.localizedDescription)")
             }
         }
     }
@@ -120,7 +120,7 @@ final class AgentController: NSObject, AgentBackend {
         phase = .live
         startedAt = Date()
         scheduleAutoStop()
-        log(AgentActivity(date: Date(), client: "House Control", title: reach == .local ? "Started on this Mac" : "Link is live", ok: true, quiet: false))
+        log(AgentActivity(date: Date(), client: "House Control", title: reach == .local ? "Démarré sur ce Mac" : "Le lien est actif", ok: true, quiet: false))
         onLiveChange?(true)
         push()
         // HOUSE_AGENT_LINK_FILE=<path> writes the live link there, for scripted tests.
@@ -139,7 +139,7 @@ final class AgentController: NSObject, AgentBackend {
         push()
     }
 
-    func stop(reason: String = "Stopped") {
+    func stop(reason: String = "Arrêté") {
         guard phase != .off else { return }
         let wasLive = phase == .live
         tunnel.stop()
@@ -151,7 +151,7 @@ final class AgentController: NSObject, AgentBackend {
         phase = .off
         gateway.rotateToken() // the old link is dead even if the same address came back
         if wasLive {
-            log(AgentActivity(date: Date(), client: "House Control", title: "\(reason) — the link no longer works", ok: true, quiet: false))
+            log(AgentActivity(date: Date(), client: "House Control", title: "\(reason) — le lien ne fonctionne plus", ok: true, quiet: false))
             onLiveChange?(false)
         }
         push()
@@ -165,7 +165,7 @@ final class AgentController: NSObject, AgentBackend {
         let when = startedAt.addingTimeInterval(hours * 3600)
         stopsAt = when
         stopTimer = Timer.scheduledTimer(withTimeInterval: max(1, when.timeIntervalSinceNow), repeats: false) { [weak self] _ in
-            MainActor.assumeIsolated { self?.stop(reason: "Stopped automatically") }
+            MainActor.assumeIsolated { self?.stop(reason: "Arrêté automatiquement") }
         }
     }
 
@@ -183,24 +183,24 @@ final class AgentController: NSObject, AgentBackend {
                                                              arguments: ["request": request], contentWorld: .page)
         guard let text = raw as? String, let data = text.data(using: .utf8),
               var result = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            throw AgentError("House Control did not understand the request.")
+            throw AgentError("House Control n’a pas compris la requête.")
         }
         if let plan = result["savePlan"] as? [String: Any] {
             result["savePlan"] = nil
             do {
                 try savePlan(plan)
             } catch {
-                result = ["content": [["type": "text", "text": "Error: \(error.localizedDescription)"]], "isError": true,
-                          "summary": "Floor plan not saved: \(error.localizedDescription)"]
+                result = ["content": [["type": "text", "text": "Erreur : \(error.localizedDescription)"]], "isError": true,
+                          "summary": "Plan non enregistré : \(error.localizedDescription)"]
             }
         }
         if result["undo"] as? Bool == true {
             result["undo"] = nil
             do {
                 try undo()
-                result["content"] = [["type": "text", "text": "Undone: the floor plan is back to how it was before the last change. The 3D model is updating."]]
+                result["content"] = [["type": "text", "text": "Annulé : le plan est revenu à son état d’avant la dernière modification. Le modèle 3D se met à jour."]]
             } catch {
-                result = ["content": [["type": "text", "text": "Error: \(error.localizedDescription)"]], "isError": true, "summary": error.localizedDescription]
+                result = ["content": [["type": "text", "text": "Erreur : \(error.localizedDescription)"]], "isError": true, "summary": error.localizedDescription]
             }
         }
         return result
@@ -214,12 +214,12 @@ final class AgentController: NSObject, AgentBackend {
             if host.isReady { return host }
             try await Task.sleep(nanoseconds: 100_000_000)
         }
-        throw AgentError("House Control is busy loading the home. Try again in a moment.")
+        throw AgentError("House Control est en train de charger la maison. Réessayez dans un instant.")
     }
 
     private func savePlan(_ plan: [String: Any]) throws {
         if plans.activePlan != "custom", plans.hasCustomPlan {
-            throw AgentError("The user is looking at a demo plan, and their own home is saved separately. Ask them to switch to \"My home\" (gear menu in the panel) first.")
+            throw AgentError("L’utilisateur regarde un plan de démo, et sa propre maison est enregistrée à part. Demandez-lui d’abord de passer sur « Ma maison » (menu engrenage du panneau).")
         }
         let previous = plans.hasCustomPlan ? try? Data(contentsOf: plans.customPlanURL) : nil
         let previousActive = plans.activePlan
@@ -231,7 +231,7 @@ final class AgentController: NSObject, AgentBackend {
     }
 
     func undo() throws {
-        guard let last = history.popLast() else { throw AgentError("There is no floor plan change to undo.") }
+        guard let last = history.popLast() else { throw AgentError("Aucune modification du plan à annuler.") }
         if let data = last.data {
             try plans.saveCustom(data: data, select: true)
         } else {
@@ -239,7 +239,7 @@ final class AgentController: NSObject, AgentBackend {
             plans.select(last.active)
         }
         reloadAll()
-        log(AgentActivity(date: Date(), client: "House Control", title: "Undid the last floor plan change", ok: true, quiet: false))
+        log(AgentActivity(date: Date(), client: "House Control", title: "Dernière modification du plan annulée", ok: true, quiet: false))
     }
 
     struct AgentError: LocalizedError {
@@ -322,7 +322,7 @@ final class AgentController: NSObject, AgentBackend {
             "edit": permissions.edit,
             "canUndo": !history.isEmpty,
             "activity": activity.suffix(80).map(\.json),
-            "home": plans.activePlan == "custom" ? (plans.customPlanName ?? "My home") : "Demo home",
+            "home": plans.activePlan == "custom" ? (plans.customPlanName ?? "Ma maison") : "Maison de démo",
             "tunnel": ["installed": tunnel.binary != nil, "downloading": tunnel.isDownloading, "error": tunnelError],
         ]
         switch phase {
@@ -360,7 +360,7 @@ final class AgentWindow: NSObject, NSWindowDelegate {
                           styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                           backing: .buffered, defer: false)
         super.init()
-        window.title = "AI Access"
+        window.title = "Accès IA"
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         window.isMovableByWindowBackground = true

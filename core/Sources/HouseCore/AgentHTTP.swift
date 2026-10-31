@@ -40,7 +40,7 @@ public struct HTTPResponse {
         return HTTPResponse(status: status, headers: ["Content-Type": "application/json"], body: data)
     }
 
-    public static let notFound = HTTPResponse.text("Not found\n", status: 404)
+    public static let notFound = HTTPResponse.text("Introuvable\n", status: 404)
 
     static func reason(_ status: Int) -> String {
         switch status {
@@ -154,7 +154,7 @@ public final class LoopbackHTTPServer {
         var buffer = buffer
         switch HTTPParser.parse(&buffer, maxBody: maxBody) {
         case .invalid(let status):
-            send(.text("Bad request\n", status: status), close: true, on: connection, rest: Data())
+            send(.text("Requête invalide\n", status: status), close: true, on: connection, rest: Data())
         case .request(let request, let keepAlive):
             Task { @MainActor in
                 let response = await self.handler(request)

@@ -36,37 +36,37 @@ struct WelcomeView: View {
                     .accessibilityHidden(true)
             }
 
-            Text("Welcome to House Control")
+            Text("Bienvenue dans House Control")
                 .font(.system(size: 27, weight: .bold))
                 .foregroundStyle(Theme.text)
                 .multilineTextAlignment(.center)
                 .padding(.top, compact ? 34 : 20)
-            Text("Your home as a live 3D model, in your pocket.")
+            Text("Votre maison en 3D, en direct, dans votre poche.")
                 .font(.system(size: 16))
                 .foregroundStyle(Theme.muted)
                 .multilineTextAlignment(.center)
                 .padding(.top, 6)
 
             VStack(alignment: .leading, spacing: compact ? 20 : 26) {
-                feature("hand.tap.fill", Theme.warm, "Tap a lamp, drag to dim",
-                        "Lights, colours, air conditioners and scenes, right on the floor plan.")
-                feature("pencil.and.ruler.fill", Theme.accent, "Draw it here or on your computer",
-                        "Rooms, lamps and ACs, on this iPhone. Pair a Mac or PC any time: both stay in sync.")
-                feature("lightbulb.2.fill", Theme.green, "Your real devices",
+                feature("hand.tap.fill", Theme.warm, "Touchez une lampe, glissez pour tamiser",
+                        "Lumières, couleurs, climatiseurs et scènes, directement sur le plan.")
+                feature("pencil.and.ruler.fill", Theme.accent, "Dessinez-la ici ou sur votre ordinateur",
+                        "Pièces, lampes et climatiseurs, sur cet iPhone. Jumelez un Mac ou un PC quand vous voulez : les deux restent synchronisés.")
+                feature("lightbulb.2.fill", Theme.green, "Vos vrais appareils",
                         AppModel.includesSmartLife
-                            ? "Smart Life, Home Assistant, Philips Hue and Apple Home. Until you connect one, everything is simulated."
-                            : "Home Assistant, Philips Hue and Apple Home. Until you connect one, everything is simulated.")
+                            ? "Smart Life, Home Assistant, Philips Hue et Apple Home. Tant que vous n’en connectez aucun, tout est simulé."
+                            : "Home Assistant, Philips Hue et Apple Home. Tant que vous n’en connectez aucun, tout est simulé.")
             }
             .padding(.horizontal, 6)
             .padding(.vertical, compact ? 20 : 28)
             .frame(maxHeight: .infinity)
 
-            Button { model.finishWelcome(.setUpHere) } label: { Label("Set up my home", systemImage: "house.fill") }
+            Button { model.finishWelcome(.setUpHere) } label: { Label("Configurer ma maison", systemImage: "house.fill") }
                 .buttonStyle(PrimaryButtonStyle())
-            Button { model.finishWelcome(.pair) } label: { Label("Pair with Mac or PC", systemImage: "laptopcomputer.and.iphone") }
+            Button { model.finishWelcome(.pair) } label: { Label("Jumeler avec un Mac ou un PC", systemImage: "laptopcomputer.and.iphone") }
                 .buttonStyle(SecondaryButtonStyle())
                 .padding(.top, 10)
-            Button("Explore the demo home") { model.finishWelcome(.demo) }
+            Button("Explorer la maison de démo") { model.finishWelcome(.demo) }
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(Theme.muted)
                 .frame(minHeight: 50)

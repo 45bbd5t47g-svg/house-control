@@ -65,6 +65,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
   <key>CFBundleName</key><string>House Control</string>
+  <key>CFBundleDevelopmentRegion</key><string>fr</string>
+  <key>CFBundleLocalizations</key><array><string>fr</string></array>
   <key>CFBundleDisplayName</key><string>House Control</string>
   <key>CFBundleIdentifier</key><string>io.github.0xprobabillity.HouseControl</string>
   <key>CFBundleExecutable</key><string>HouseControl</string>
@@ -76,7 +78,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
   <key>NSHumanReadableCopyright</key><string>© 0xProbability. MIT License.</string>
   <key>LSUIElement</key><true/>
-  <key>NSLocalNetworkUsageDescription</key><string>House Control finds your Home Assistant and Hue Bridge on this network, and lets the iPhones you paired find this Mac to receive your floor plan.</string>
+  <key>NSLocalNetworkUsageDescription</key><string>House Control trouve votre Home Assistant et votre pont Hue sur ce réseau, et permet aux iPhone jumelés de trouver ce Mac pour recevoir votre plan.</string>
   <key>NSBonjourServices</key><array><string>_housecontrol._tcp</string><string>_hue._tcp</string><string>_home-assistant._tcp</string></array>
   <key>NSHighResolutionCapable</key><true/>
   <key>HouseAppGroup</key><string>$GROUP</string>

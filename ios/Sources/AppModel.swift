@@ -308,7 +308,7 @@ final class AppModel {
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         try plans.importPlan(from: url)
         reloadHome()
-        show(Banner(symbol: "checkmark.circle.fill", text: "Floor plan imported", tint: Theme.green))
+        show(Banner(symbol: "checkmark.circle.fill", text: "Plan importé", tint: Theme.green))
     }
 
     func removeCustomPlan() {
@@ -345,7 +345,7 @@ final class AppModel {
         do {
             try savePlan(plan)
         } catch {
-            show(Banner(symbol: "exclamationmark.triangle.fill", text: "Could not create the home", tint: Theme.red))
+            show(Banner(symbol: "exclamationmark.triangle.fill", text: "Impossible de créer la maison", tint: Theme.red))
             return
         }
         showSettings = false
@@ -404,7 +404,7 @@ final class AppModel {
                 switch homeKit {
                 case .off: connectHomeKit()
                 case .denied: if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
-                default: show(Banner(symbol: "homekit", text: "Apple Home is connected"))
+                default: show(Banner(symbol: "homekit", text: "Apple Home est connecté"))
                 }
             } else {
                 editorSheet = SettingsRoute(service: service)
@@ -424,7 +424,7 @@ final class AppModel {
         case "exportPlan":
             guard let config = message["config"] as? [String: Any], let data = try? PlanStore.encode(config) else { return }
             editorPending = message
-            editorExport = PlanFile(data: data, name: config["name"] as? String ?? "Home")
+            editorExport = PlanFile(data: data, name: config["name"] as? String ?? "Maison")
         default:
             handleService(message) { web.reply(to: message, $0) }
         }
@@ -441,7 +441,7 @@ final class AppModel {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         guard let data = try? Data(contentsOf: url), let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            web.reply(to: message, ["error": "This file is not a floor plan."])
+            web.reply(to: message, ["error": "Ce fichier n’est pas un plan."])
             return
         }
         web.reply(to: message, ["config": json])
@@ -553,7 +553,7 @@ final class AppModel {
         do {
             try savePlan(editor.plan)
         } catch {
-            show(Banner(symbol: "exclamationmark.triangle.fill", text: "Could not save the floor plan", tint: Theme.red))
+            show(Banner(symbol: "exclamationmark.triangle.fill", text: "Impossible d’enregistrer le plan", tint: Theme.red))
         }
     }
 
@@ -679,9 +679,9 @@ final class AppModel {
         } else if local == syncedRevision {
             adopt(state)
         } else if let macPlan = state.plan {
-            let theirs = (try? PlanStore.validate(macPlan))?["name"] as? String ?? "Home"
+            let theirs = (try? PlanStore.validate(macPlan))?["name"] as? String ?? "Maison"
             planChoice = PlanChoice(macName: state.macName, macPlanName: theirs,
-                                    phonePlanName: plans.customPlanName ?? "Home", macPlan: macPlan)
+                                    phonePlanName: plans.customPlanName ?? "Maison", macPlan: macPlan)
         }
     }
 
@@ -694,7 +694,7 @@ final class AppModel {
         do {
             try plans.saveCustom(data: data, select: first || plans.activePlan == "custom")
         } catch {
-            show(Banner(symbol: "exclamationmark.triangle.fill", text: "Could not save the floor plan", tint: Theme.red))
+            show(Banner(symbol: "exclamationmark.triangle.fill", text: "Impossible d’enregistrer le plan", tint: Theme.red))
             return
         }
         syncedRevision = PlanStore.revision(of: data)
@@ -702,8 +702,8 @@ final class AppModel {
         editorWeb?.call("planArrived", plans.customPlan() ?? [:], state.macName)
         Haptics.shared.play("success")
         show(Banner(symbol: "arrow.triangle.2.circlepath",
-                    text: first ? "\(plans.customPlanName ?? "Your home") arrived from \(state.macName)"
-                                : "Updated from \(state.macName)"))
+                    text: first ? "\(plans.customPlanName ?? "Votre maison") est arrivée depuis \(state.macName)"
+                                : "Mis à jour depuis \(state.macName)"))
     }
 
     /// The answer to a `PlanChoice`.
@@ -712,11 +712,11 @@ final class AppModel {
         planChoice = nil
         if keepPhone {
             if let data = try? Data(contentsOf: plans.customPlanURL), sync.sendPlan(data) {
-                show(Banner(symbol: "arrow.up.circle.fill", text: "Sent to \(choice.macName)"))
+                show(Banner(symbol: "arrow.up.circle.fill", text: "Envoyé à \(choice.macName)"))
             } else {
                 // Next time the Mac shows this plan unchanged, ours goes over.
                 syncedRevision = PlanStore.revision(of: choice.macPlan)
-                show(Banner(symbol: "exclamationmark.triangle.fill", text: "\(choice.macName) is not connected; it gets your plan next time",
+                show(Banner(symbol: "exclamationmark.triangle.fill", text: "\(choice.macName) n’est pas connecté ; il recevra votre plan la prochaine fois",
                             tint: Theme.warm))
             }
         } else {
@@ -817,7 +817,7 @@ final class AppModel {
         let ha = hub.homeAssistant.info
         homeAssistantName = ha["connected"] as? Bool == true ? (ha["name"] as? String ?? "Home Assistant") : nil
         let hue = hub.hue.info
-        hueName = hue["connected"] as? Bool == true ? (hue["name"] as? String ?? "Hue Bridge") : nil
+        hueName = hue["connected"] as? Bool == true ? (hue["name"] as? String ?? "Pont Hue") : nil
         let info = homeKitService.info
         if !homeKitService.isEnabled {
             homeKit = .off

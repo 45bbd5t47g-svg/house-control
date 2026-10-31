@@ -9,10 +9,10 @@ import HouseCore
 // MARK: - Intents the controls run (also offered to Shortcuts)
 
 struct SetLightIntent: SetValueIntent {
-    static let title: LocalizedStringResource = "Switch a Light"
-    static let description = IntentDescription("Turns a House Control lamp on or off.")
-    @Parameter(title: "Light") var light: LightEntity
-    @Parameter(title: "On") var value: Bool
+    static let title: LocalizedStringResource = "Allumer ou éteindre une lumière"
+    static let description = IntentDescription("Allume ou éteint une lampe House Control.")
+    @Parameter(title: "Lumière") var light: LightEntity
+    @Parameter(title: "Allumé") var value: Bool
 
     init() {}
     init(light: LightEntity) { self.light = light }
@@ -24,9 +24,9 @@ struct SetLightIntent: SetValueIntent {
 }
 
 struct SetAllLightsIntent: SetValueIntent {
-    static let title: LocalizedStringResource = "Switch Every Light"
-    static let description = IntentDescription("Turns every lamp of the home on or off.")
-    @Parameter(title: "On") var value: Bool
+    static let title: LocalizedStringResource = "Allumer ou éteindre toutes les lumières"
+    static let description = IntentDescription("Allume ou éteint toutes les lampes de la maison.")
+    @Parameter(title: "Allumé") var value: Bool
 
     init() {}
 
@@ -37,10 +37,10 @@ struct SetAllLightsIntent: SetValueIntent {
 }
 
 struct SetClimateIntent: SetValueIntent {
-    static let title: LocalizedStringResource = "Switch an Air Conditioner"
-    static let description = IntentDescription("Turns a House Control air conditioner on or off.")
-    @Parameter(title: "Air Conditioner") var ac: ACEntity
-    @Parameter(title: "On") var value: Bool
+    static let title: LocalizedStringResource = "Allumer ou éteindre un climatiseur"
+    static let description = IntentDescription("Allume ou éteint un climatiseur House Control.")
+    @Parameter(title: "Climatiseur") var ac: ACEntity
+    @Parameter(title: "Allumé") var value: Bool
 
     init() {}
     init(ac: ACEntity) { self.ac = ac }
@@ -52,9 +52,9 @@ struct SetClimateIntent: SetValueIntent {
 }
 
 struct RunSceneIntent: AppIntent {
-    static let title: LocalizedStringResource = "Apply a Scene"
-    static let description = IntentDescription("Sets every lamp and air conditioner the way a House Control scene says.")
-    @Parameter(title: "Scene") var scene: SceneEntity
+    static let title: LocalizedStringResource = "Appliquer une scène"
+    static let description = IntentDescription("Règle toutes les lampes et tous les climatiseurs comme le prévoit une scène House Control.")
+    @Parameter(title: "Scène") var scene: SceneEntity
 
     init() {}
     init(scene: SceneEntity) { self.scene = scene }
@@ -69,20 +69,20 @@ struct RunSceneIntent: AppIntent {
 
 @available(iOS 18.0, macOS 26.0, *)
 struct LightControlConfiguration: ControlConfigurationIntent {
-    static let title: LocalizedStringResource = "Light"
-    @Parameter(title: "Light") var light: LightEntity?
+    static let title: LocalizedStringResource = "Lumière"
+    @Parameter(title: "Lumière") var light: LightEntity?
 }
 
 @available(iOS 18.0, macOS 26.0, *)
 struct ClimateControlConfiguration: ControlConfigurationIntent {
-    static let title: LocalizedStringResource = "Air Conditioner"
-    @Parameter(title: "Air Conditioner") var ac: ACEntity?
+    static let title: LocalizedStringResource = "Climatiseur"
+    @Parameter(title: "Climatiseur") var ac: ACEntity?
 }
 
 @available(iOS 18.0, macOS 26.0, *)
 struct SceneControlConfiguration: ControlConfigurationIntent {
-    static let title: LocalizedStringResource = "Scene"
-    @Parameter(title: "Scene") var scene: SceneEntity?
+    static let title: LocalizedStringResource = "Scène"
+    @Parameter(title: "Scène") var scene: SceneEntity?
 }
 
 // MARK: - Controls
@@ -111,14 +111,14 @@ struct LightControl: ControlWidget {
 
     var body: some ControlWidgetConfiguration {
         AppIntentControlConfiguration(kind: Self.kind, provider: Provider()) { value in
-            ControlWidgetToggle(value.light?.name ?? "Light", isOn: value.isOn,
+            ControlWidgetToggle(value.light?.name ?? "Lumière", isOn: value.isOn,
                                 action: value.light.map(SetLightIntent.init(light:)) ?? SetLightIntent()) { on in
-                Label(on ? "On" : "Off", systemImage: on ? "lightbulb.fill" : "lightbulb")
+                Label(on ? "Allumé" : "Éteint", systemImage: on ? "lightbulb.fill" : "lightbulb")
             }
             .tint(.orange)
         }
-        .displayName("Light")
-        .description("Switch one lamp.")
+        .displayName("Lumière")
+        .description("Allume ou éteint une lampe.")
         .promptsForUserConfiguration()
     }
 }
@@ -134,13 +134,13 @@ struct AllLightsControl: ControlWidget {
 
     var body: some ControlWidgetConfiguration {
         StaticControlConfiguration(kind: Self.kind, provider: Provider()) { isOn in
-            ControlWidgetToggle("All Lights", isOn: isOn, action: SetAllLightsIntent()) { on in
-                Label(on ? "On" : "Off", systemImage: on ? "lightbulb.2.fill" : "lightbulb.2")
+            ControlWidgetToggle("Toutes les lumières", isOn: isOn, action: SetAllLightsIntent()) { on in
+                Label(on ? "Allumées" : "Éteintes", systemImage: on ? "lightbulb.2.fill" : "lightbulb.2")
             }
             .tint(.orange)
         }
-        .displayName("All Lights")
-        .description("Every lamp of the home at once.")
+        .displayName("Toutes les lumières")
+        .description("Toutes les lampes de la maison d’un coup.")
     }
 }
 
@@ -156,27 +156,27 @@ struct ClimateControl: ControlWidget {
 
     struct Provider: AppIntentControlValueProvider {
         func previewValue(configuration: ClimateControlConfiguration) -> Value {
-            Value(ac: configuration.ac, isOn: true, label: "Cool 23°")
+            Value(ac: configuration.ac, isOn: true, label: "Froid 23°")
         }
 
         func currentValue(configuration: ClimateControlConfiguration) async throws -> Value {
             let home = HomeData.orSample
             let ac = (configuration.ac?.id ?? home.acs.first?.id).flatMap(home.ac)
             return Value(ac: configuration.ac ?? ac.map { ACEntity($0, in: home) }, isOn: ac?.on ?? false,
-                         label: ac.map { $0.on ? "\($0.modeName) \($0.targetText)" : "Off" } ?? "Off")
+                         label: ac.map { $0.on ? "\($0.modeName) \($0.targetText)" : "Éteint" } ?? "Éteint")
         }
     }
 
     var body: some ControlWidgetConfiguration {
         AppIntentControlConfiguration(kind: Self.kind, provider: Provider()) { value in
-            ControlWidgetToggle(value.ac?.name ?? "Air Conditioner", isOn: value.isOn,
+            ControlWidgetToggle(value.ac?.name ?? "Climatiseur", isOn: value.isOn,
                                 action: value.ac.map(SetClimateIntent.init(ac:)) ?? SetClimateIntent()) { on in
-                Label(on ? value.label : "Off", systemImage: on ? "snowflake" : "air.conditioner.horizontal")
+                Label(on ? value.label : "Éteint", systemImage: on ? "snowflake" : "air.conditioner.horizontal")
             }
             .tint(.cyan)
         }
-        .displayName("Air Conditioner")
-        .description("Switch an air conditioner on or off.")
+        .displayName("Climatiseur")
+        .description("Allume ou éteint un climatiseur.")
         .promptsForUserConfiguration()
     }
 }
@@ -188,11 +188,11 @@ struct SceneControl: ControlWidget {
     var body: some ControlWidgetConfiguration {
         AppIntentControlConfiguration(kind: Self.kind, intent: SceneControlConfiguration.self) { configuration in
             ControlWidgetButton(action: configuration.scene.map(RunSceneIntent.init(scene:)) ?? RunSceneIntent()) {
-                Label(configuration.scene?.name ?? "Scene", systemImage: configuration.scene?.symbol ?? "sparkles")
+                Label(configuration.scene?.name ?? "Scène", systemImage: configuration.scene?.symbol ?? "sparkles")
             }
         }
-        .displayName("Scene")
-        .description("Apply a scene with one tap.")
+        .displayName("Scène")
+        .description("Applique une scène d’une touche.")
         .promptsForUserConfiguration()
     }
 }
@@ -201,7 +201,7 @@ struct SceneControl: ControlWidget {
 @available(iOS 18.0, *)
 struct OpenControlConfiguration: ControlConfigurationIntent {
     static let title: LocalizedStringResource = "House Control"
-    @Parameter(title: "Open", default: .home) var screen: AppScreen
+    @Parameter(title: "Ouvrir", default: .home) var screen: AppScreen
 }
 
 /// A button that opens the app: on the home in 3D (and says how it is), the editor or settings.
@@ -227,15 +227,15 @@ struct OpenAppControl: ControlWidget {
         private func value(_ screen: AppScreen, home: HomeSnapshot?) -> Value {
             switch screen {
             case .home:
-                guard let home else { return Value(screen: screen, status: "Open", lit: false) }
+                guard let home else { return Value(screen: screen, status: "Ouvrir", lit: false) }
                 // Short enough for the wide tile: "6 on · AC 23°", "2 lights on", "Lights off".
                 let ac = home.acsOn.first
-                let lights = home.lightsOn == 0 ? "Lights off"
-                    : ac == nil ? "\(home.lightsOn) \(home.lightsOn == 1 ? "light" : "lights") on" : "\(home.lightsOn) on"
-                let status = ac.map { "\(lights) · AC \($0.targetText)" } ?? lights
+                let lights = home.lightsOn == 0 ? "Lumières éteintes"
+                    : ac == nil ? "\(home.lightsOn) \(home.lightsOn > 1 ? "lumières allumées" : "lumière allumée")" : "\(home.lightsOn) allumée\(home.lightsOn > 1 ? "s" : "")"
+                let status = ac.map { "\(lights) · Clim \($0.targetText)" } ?? lights
                 return Value(screen: screen, status: status, lit: home.lightsOn > 0 || ac != nil)
-            case .editor: return Value(screen: screen, status: "Floor Plan", lit: false)
-            case .settings: return Value(screen: screen, status: "Settings", lit: false)
+            case .editor: return Value(screen: screen, status: "Plan", lit: false)
+            case .settings: return Value(screen: screen, status: "Réglages", lit: false)
             }
         }
     }
@@ -253,7 +253,7 @@ struct OpenAppControl: ControlWidget {
             .tint(Palette.warm)
         }
         .displayName("House Control")
-        .description("Opens the app: the home in 3D, the floor plan or settings.")
+        .description("Ouvre l’app : la maison en 3D, le plan ou les réglages.")
     }
 }
 #endif

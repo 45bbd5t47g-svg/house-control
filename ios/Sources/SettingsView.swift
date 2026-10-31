@@ -32,12 +32,12 @@ struct SettingsView: View {
                 .readableWidth()
             }
             .background(Theme.background)
-            .navigationTitle("Settings")
+            .navigationTitle("Réglages")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Theme.background, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }.fontWeight(.semibold)
+                    Button("OK") { dismiss() }.fontWeight(.semibold)
                 }
             }
             .navigationDestination(for: SettingsRoute.self) { route in
@@ -63,7 +63,7 @@ struct SettingsView: View {
             do { try model.importPlan(from: try result.get()) }
             catch { problem = error.localizedDescription }
         }
-        .alert("Could not open this floor plan", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
+        .alert("Impossible d’ouvrir ce plan", isPresented: Binding(get: { problem != nil }, set: { if !$0 { problem = nil } })) {
             Button("OK", role: .cancel) {}
         } message: { Text(problem ?? "") }
     }
@@ -72,38 +72,38 @@ struct SettingsView: View {
 
     private var homeSection: some View {
         VStack(spacing: 10) {
-            SectionTitle("Home")
+            SectionTitle("Maison")
             Card {
                 if model.hasCustomPlan {
-                    planRow("custom", name: model.customPlanName ?? "My home", detail: customPlanDetail, symbol: "house.fill", tint: Theme.warm)
+                    planRow("custom", name: model.customPlanName ?? "Ma maison", detail: customPlanDetail, symbol: "house.fill", tint: Theme.warm)
                     RowDivider()
                 }
-                planRow("home", name: "Apartment", detail: "Demo · 5 rooms, simulated devices", symbol: "building.2.fill", tint: Theme.accent)
+                planRow("home", name: "Appartement", detail: "Démo · 5 pièces, appareils simulés", symbol: "building.2.fill", tint: Theme.accent)
                 RowDivider()
-                planRow("studio", name: "Studio", detail: "Demo · 3 rooms, simulated devices", symbol: "square.split.bottomrightquarter.fill", tint: Theme.accent)
+                planRow("studio", name: "Studio", detail: "Démo · 3 pièces, appareils simulés", symbol: "square.split.bottomrightquarter.fill", tint: Theme.accent)
             }
             Card {
                 Button { model.openEditor() } label: {
-                    linkRow(symbol: "pencil.and.ruler.fill", tint: Theme.accent, title: "Edit floor plan",
-                            detail: "Rooms, lamps, air conditioners, furniture")
+                    linkRow(symbol: "pencil.and.ruler.fill", tint: Theme.accent, title: "Modifier le plan",
+                            detail: "Pièces, lampes, climatiseurs, meubles")
                 }
                 .buttonStyle(RowButtonStyle())
                 RowDivider()
                 NavigationLink(value: SettingsRoute.devices) {
-                    linkRow(symbol: "link", tint: Theme.green, title: "Devices",
-                            detail: model.linkedDevices == 0 ? "Link the plan to your real devices"
-                                : "\(model.linkedDevices) linked to real devices")
+                    linkRow(symbol: "link", tint: Theme.green, title: "Appareils",
+                            detail: model.linkedDevices == 0 ? "Reliez le plan à vos vrais appareils"
+                                : "\(model.linkedDevices) \(model.linkedDevices > 1 ? "reliés" : "relié") à des appareils réels")
                 }
                 .buttonStyle(RowButtonStyle())
             }
             HStack(spacing: 10) {
-                Button { newHome = true } label: { Label("New home", systemImage: "plus") }
+                Button { newHome = true } label: { Label("Nouvelle maison", systemImage: "plus") }
                     .buttonStyle(SecondaryButtonStyle())
-                Button { importing = true } label: { Label("Import file", systemImage: "square.and.arrow.down") }
+                Button { importing = true } label: { Label("Importer un fichier", systemImage: "square.and.arrow.down") }
                     .buttonStyle(SecondaryButtonStyle())
             }
             if !model.hasCustomPlan {
-                footnote("Make your own home here, or pair with House Control on a Mac or PC and the one drawn there arrives by itself.")
+                footnote("Créez votre maison ici, ou jumelez l’app avec House Control sur un Mac ou un PC : la maison dessinée là-bas arrive toute seule.")
             }
         }
     }
@@ -124,9 +124,9 @@ struct SettingsView: View {
     }
 
     private var customPlanDetail: String {
-        let devices = model.linkedDevices == 0 ? "No real devices linked"
-            : "\(model.linkedDevices) real device\(model.linkedDevices == 1 ? "" : "s") linked"
-        return model.activePlan == "custom" ? devices : "Your home"
+        let devices = model.linkedDevices == 0 ? "Aucun appareil réel relié"
+            : "\(model.linkedDevices) appareil\(model.linkedDevices > 1 ? "s réels reliés" : " réel relié")"
+        return model.activePlan == "custom" ? devices : "Votre maison"
     }
 
     private func planRow(_ id: String, name: String, detail: String, symbol: String, tint: Color) -> some View {
@@ -154,13 +154,13 @@ struct SettingsView: View {
 
     private var shortcutsSection: some View {
         VStack(spacing: 10) {
-            SectionTitle("Shortcuts")
+            SectionTitle("Raccourcis")
             Card {
                 NavigationLink(value: SettingsRoute.quickActions) {
                     HStack(spacing: 14) {
                         IconBadge(symbol: "hand.tap.fill", tint: Theme.warm)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Quick Actions").font(.system(size: 16.5, weight: .semibold)).foregroundStyle(Theme.text)
+                            Text("Actions rapides").font(.system(size: 16.5, weight: .semibold)).foregroundStyle(Theme.text)
                             Text(quickActionsDetail).font(.system(size: 13.5)).foregroundStyle(Theme.muted).lineLimit(1)
                         }
                         Spacer(minLength: 8)
@@ -171,20 +171,20 @@ struct SettingsView: View {
                 }
                 .buttonStyle(RowButtonStyle())
             }
-            footnote("Press and hold the app icon for these. Widgets and Control Center buttons are added from the Home Screen and Control Center.")
+            footnote("Maintenez le doigt sur l’icône de l’app pour les voir. Les widgets et les boutons du centre de contrôle s’ajoutent depuis l’écran d’accueil et le centre de contrôle.")
         }
     }
 
     private var quickActionsDetail: String {
         let names = model.quickActions.chosen.compactMap(model.quickActions.lookup).map(\.title)
-        return names.isEmpty ? "None" : names.joined(separator: " · ")
+        return names.isEmpty ? "Aucune" : names.joined(separator: " · ")
     }
 
     // MARK: - Mac
 
     private var macSection: some View {
         VStack(spacing: 10) {
-            SectionTitle("Mac or PC")
+            SectionTitle("Mac ou PC")
             if let name = model.macName {
                 Card {
                     HStack(spacing: 14) {
@@ -210,25 +210,25 @@ struct SettingsView: View {
                     }
                 }
                 HStack(spacing: 10) {
-                    Button { model.syncNow() } label: { Label("Sync now", systemImage: "arrow.triangle.2.circlepath") }
+                    Button { model.syncNow() } label: { Label("Synchroniser", systemImage: "arrow.triangle.2.circlepath") }
                         .buttonStyle(SecondaryButtonStyle())
-                    Button { confirmUnpair = true } label: { Text("Unpair") }
+                    Button { confirmUnpair = true } label: { Text("Dissocier") }
                         .buttonStyle(SecondaryButtonStyle(tint: Theme.red))
                         .frame(maxWidth: 120)
                 }
-                .confirmationDialog("Unpair from \(name)?", isPresented: $confirmUnpair, titleVisibility: .visible) {
-                    Button("Unpair", role: .destructive) { model.unpair() }
+                .confirmationDialog("Dissocier de \(name) ?", isPresented: $confirmUnpair, titleVisibility: .visible) {
+                    Button("Dissocier", role: .destructive) { model.unpair() }
                 } message: {
-                    Text("The floor plan stays on this iPhone but no longer follows the computer.")
+                    Text("Le plan reste sur cet iPhone mais ne suit plus l’ordinateur.")
                 }
-                footnote("Changes saved on either one reach the other while both are on the same Wi-Fi: the floor plan, device links, Home Assistant and Hue.")
+                footnote("Ce qui est enregistré sur l’un arrive sur l’autre tant que les deux sont sur le même Wi-Fi : le plan, les liens vers les appareils, Home Assistant et Hue.")
             } else {
                 Card(padding: 16) {
                     HStack(alignment: .top, spacing: 14) {
                         IconBadge(symbol: "laptopcomputer.and.iphone", tint: Theme.accent)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("Optional: a Mac or PC").font(.system(size: 16.5, weight: .semibold)).foregroundStyle(Theme.text)
-                            Text("Pair with House Control on a Mac or PC and your home — rooms, lamps, device links, connections — stays the same on both, whichever one you edit.")
+                            Text("Facultatif : un Mac ou un PC").font(.system(size: 16.5, weight: .semibold)).foregroundStyle(Theme.text)
+                            Text("Jumelez l’app avec House Control sur un Mac ou un PC : votre maison — pièces, lampes, liens vers les appareils, connexions — reste identique des deux côtés, quel que soit celui que vous modifiez.")
                                 .font(.system(size: 14))
                                 .foregroundStyle(Theme.muted)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -236,7 +236,7 @@ struct SettingsView: View {
                     }
                 }
                 NavigationLink(value: SettingsRoute.pairing) {
-                    Label("Pair with Mac or PC", systemImage: "qrcode.viewfinder")
+                    Label("Jumeler avec un Mac ou un PC", systemImage: "qrcode.viewfinder")
                 }
                 .buttonStyle(PrimaryButtonStyle())
             }
@@ -260,12 +260,12 @@ struct SettingsView: View {
 
     private var syncText: String {
         switch model.syncStatus {
-        case .connected: return "Connected · up to date"
-        case .connecting: return "Connecting…"
-        case .failed: return "Not syncing"
+        case .connected: return "Connecté · à jour"
+        case .connecting: return "Connexion…"
+        case .failed: return "Pas de synchronisation"
         default:
-            guard let last = model.lastSync else { return "Looking for it on this Wi-Fi…" }
-            return "Last synced \(last.formatted(.relative(presentation: .named)))"
+            guard let last = model.lastSync else { return "Recherche sur ce Wi-Fi…" }
+            return "Dernière synchronisation \(last.formatted(.relative(presentation: .named)))"
         }
     }
 
@@ -280,11 +280,11 @@ struct SettingsView: View {
                     HStack(spacing: 14) {
                         IconBadge(symbol: "checkmark.seal.fill", tint: Theme.green)
                         VStack(alignment: .leading, spacing: 3) {
-                            Text(model.smartLifeAccount.isEmpty ? "Signed in" : model.smartLifeAccount)
+                            Text(model.smartLifeAccount.isEmpty ? "Connecté" : model.smartLifeAccount)
                                 .font(.system(size: 16.5, weight: .semibold)).foregroundStyle(Theme.text)
                                 .lineLimit(1)
-                            Text(model.linkedDevices == 0 ? "No devices linked in this floor plan"
-                                 : "Controlling \(model.linkedDevices) device\(model.linkedDevices == 1 ? "" : "s")")
+                            Text(model.linkedDevices == 0 ? "Aucun appareil relié dans ce plan"
+                                 : "Pilote \(model.linkedDevices) appareil\(model.linkedDevices > 1 ? "s" : "")")
                                 .font(.system(size: 13.5)).foregroundStyle(Theme.muted)
                         }
                         Spacer(minLength: 0)
@@ -292,20 +292,20 @@ struct SettingsView: View {
                     .padding(.horizontal, 14)
                     .frame(minHeight: 70)
                 }
-                Button { confirmSignOut = true } label: { Text("Sign out") }
+                Button { confirmSignOut = true } label: { Text("Se déconnecter") }
                     .buttonStyle(SecondaryButtonStyle(tint: Theme.red))
-                    .confirmationDialog("Sign out of Smart Life?", isPresented: $confirmSignOut, titleVisibility: .visible) {
-                        Button("Sign out", role: .destructive) { model.signOut() }
+                    .confirmationDialog("Se déconnecter de Smart Life ?", isPresented: $confirmSignOut, titleVisibility: .visible) {
+                        Button("Se déconnecter", role: .destructive) { model.signOut() }
                     } message: {
-                        Text("Lights and air conditioners go back to being simulated on this iPhone.")
+                        Text("Les lumières et les climatiseurs redeviennent simulés sur cet iPhone.")
                     }
             } else {
                 Card(padding: 16) {
                     HStack(alignment: .top, spacing: 14) {
                         IconBadge(symbol: "lightbulb.2.fill", tint: Theme.warm)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("Not signed in").font(.system(size: 16.5, weight: .semibold)).foregroundStyle(Theme.text)
-                            Text("Sign in with your Smart Life or Tuya Smart account and the lamps and air conditioners linked to it in your floor plan become the real ones.")
+                            Text("Non connecté").font(.system(size: 16.5, weight: .semibold)).foregroundStyle(Theme.text)
+                            Text("Connectez-vous avec votre compte Smart Life ou Tuya Smart : les lampes et les climatiseurs de votre plan qui y sont reliés deviennent les vrais.")
                                 .font(.system(size: 14))
                                 .foregroundStyle(Theme.muted)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -313,7 +313,7 @@ struct SettingsView: View {
                     }
                 }
                 NavigationLink(value: SettingsRoute.smartLife) {
-                    Label("Connect Smart Life", systemImage: "link")
+                    Label("Connecter Smart Life", systemImage: "link")
                 }
                 .buttonStyle(SecondaryButtonStyle())
             }
@@ -325,17 +325,17 @@ struct SettingsView: View {
 
     private var connectionsSection: some View {
         VStack(spacing: 10) {
-            SectionTitle(AppModel.includesSmartLife ? "More connections" : "Connections")
+            SectionTitle(AppModel.includesSmartLife ? "Autres connexions" : "Connexions")
             Card {
                 NavigationLink(value: SettingsRoute.homeAssistant) {
                     serviceRow(symbol: "server.rack", tint: ConnectionLook.homeAssistant, title: "Home Assistant",
-                               detail: model.homeAssistantName ?? "Connect your server", on: model.homeAssistantName != nil)
+                               detail: model.homeAssistantName ?? "Connectez votre serveur", on: model.homeAssistantName != nil)
                 }
                 .buttonStyle(RowButtonStyle())
                 RowDivider()
                 NavigationLink(value: SettingsRoute.hue) {
                     serviceRow(symbol: "lightbulb.led.fill", tint: ConnectionLook.hue, title: "Philips Hue",
-                               detail: model.hueName ?? "Pair your Hue Bridge", on: model.hueName != nil)
+                               detail: model.hueName ?? "Jumelez votre pont Hue", on: model.hueName != nil)
                 }
                 .buttonStyle(RowButtonStyle())
                 RowDivider()
@@ -377,15 +377,15 @@ struct SettingsView: View {
             Spacer(minLength: 8)
             switch model.homeKit {
             case .off:
-                Button("Connect") { model.connectHomeKit() }.buttonStyle(PillButtonStyle())
+                Button("Connecter") { model.connectHomeKit() }.buttonStyle(PillButtonStyle())
             case .waiting:
                 ProgressView().tint(Theme.muted)
             case .denied:
-                Button("Allow") {
+                Button("Autoriser") {
                     if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
                 }.buttonStyle(PillButtonStyle())
             case .ready:
-                Button("Turn off") { model.disconnectHomeKit() }.buttonStyle(PillButtonStyle(tint: Theme.muted))
+                Button("Désactiver") { model.disconnectHomeKit() }.buttonStyle(PillButtonStyle(tint: Theme.muted))
             }
         }
         .padding(.horizontal, 14)
@@ -395,50 +395,50 @@ struct SettingsView: View {
 
     private var homeKitDetail: String {
         switch model.homeKit {
-        case .off: return "Lamps, ACs and sensors from the Home app"
-        case .waiting: return "Opening your homes…"
-        case .denied: return "Not allowed. Turn on House Control in Settings → Privacy → HomeKit"
+        case .off: return "Lampes, climatiseurs et capteurs de l’app Maison"
+        case .waiting: return "Ouverture de vos maisons…"
+        case .denied: return "Non autorisé. Activez House Control dans Réglages → Confidentialité et sécurité → HomeKit"
         case .ready(let homes, let accessories):
-            if homes.isEmpty { return "No homes yet. Set one up in the Home app" }
-            return "\(accessories) accessor\(accessories == 1 ? "y" : "ies") · \(homes.joined(separator: ", "))"
+            if homes.isEmpty { return "Aucune maison pour l’instant. Créez-en une dans l’app Maison" }
+            return "\(accessories) accessoire\(accessories > 1 ? "s" : "") · \(homes.joined(separator: ", "))"
         }
     }
 
     private var homeKitFootnote: String {
         if case .ready = model.homeKit, model.macName != nil {
-            return "This iPhone switches your Apple Home devices; your paired computer lists them for its editor, but only the iPhone app may use HomeKit."
+            return "Cet iPhone pilote vos appareils Apple Home ; l’ordinateur jumelé les liste pour son éditeur, mais seule l’app iPhone peut utiliser HomeKit."
         }
-        return "Home Assistant and Hue set up here or on your paired computer work on both, shared over your encrypted link."
+        return "Home Assistant et Hue, configurés ici ou sur l’ordinateur jumelé, fonctionnent sur les deux, partagés par votre liaison chiffrée."
     }
 
     // MARK: - About
 
     private var aboutSection: some View {
         VStack(spacing: 10) {
-            SectionTitle("About")
+            SectionTitle("À propos")
             Card {
                 infoRow("Version", value: version)
                 RowDivider().padding(.leading, -52)
-                infoRow("Privacy", value: "No account, no analytics")
+                infoRow("Confidentialité", value: "Aucun compte, aucune statistique")
             }
             footnote(AppModel.includesSmartLife
-                ? "House Control talks to your own devices: Tuya's servers for Smart Life, your Home Assistant, your Hue Bridge, Apple Home, and your paired computer. Nothing else leaves this iPhone."
-                : "House Control talks to your own devices: your Home Assistant, your Hue Bridge, Apple Home, and your paired computer. Nothing else leaves this iPhone.")
+                ? "House Control ne parle qu’à vos propres appareils : les serveurs de Tuya pour Smart Life, votre Home Assistant, votre pont Hue, Apple Home et l’ordinateur jumelé. Rien d’autre ne quitte cet iPhone."
+                : "House Control ne parle qu’à vos propres appareils : votre Home Assistant, votre pont Hue, Apple Home et l’ordinateur jumelé. Rien d’autre ne quitte cet iPhone.")
             Card {
-                webRow(About.website, symbol: "globe", tint: Theme.accent, title: "Website", detail: "Features, help and the Mac app")
+                webRow(About.website, symbol: "globe", tint: Theme.accent, title: "Site web", detail: "Fonctionnalités, aide et app Mac")
                 RowDivider()
-                webRow(About.privacy, symbol: "hand.raised.fill", tint: Theme.green, title: "Privacy Policy", detail: "Nothing is collected")
+                webRow(About.privacy, symbol: "hand.raised.fill", tint: Theme.green, title: "Politique de confidentialité", detail: "Rien n’est collecté")
                 RowDivider()
-                webRow(About.support, symbol: "questionmark.circle.fill", tint: Theme.warm, title: "Support", detail: "Questions and problems")
+                webRow(About.support, symbol: "questionmark.circle.fill", tint: Theme.warm, title: "Assistance", detail: "Questions et problèmes")
             }
-            SectionTitle("Developer").padding(.top, 20)
+            SectionTitle("Développeur").padding(.top, 20)
             Card {
-                webRow(About.x, symbol: "at", tint: Theme.text, title: "\(About.developer) on X", detail: "@0xProbabillity")
+                webRow(About.x, symbol: "at", tint: Theme.text, title: "\(About.developer) sur X", detail: "@0xProbabillity")
                 RowDivider()
                 webRow(About.github, symbol: "chevron.left.forwardslash.chevron.right", tint: Theme.text,
-                       title: "\(About.developer) on GitHub", detail: "github.com/0xProbabillity")
+                       title: "\(About.developer) sur GitHub", detail: "github.com/0xProbabillity")
                 RowDivider()
-                webRow(About.source, symbol: "shippingbox.fill", tint: Theme.text, title: "Source code", detail: "House Control is open source")
+                webRow(About.source, symbol: "shippingbox.fill", tint: Theme.text, title: "Code source", detail: "House Control est open source")
             }
         }
     }
@@ -475,7 +475,7 @@ struct SettingsView: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(RowButtonStyle())
-        .accessibilityHint("Opens in Safari")
+        .accessibilityHint("S’ouvre dans Safari")
     }
 
     private func footnote(_ text: String) -> some View {

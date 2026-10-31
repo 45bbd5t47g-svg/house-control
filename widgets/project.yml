@@ -3,6 +3,7 @@
 name: HouseWidgetsMac
 options:
   bundleIdPrefix: io.github.0xprobabillity
+  developmentLanguage: fr
   deploymentTarget:
     macOS: "14.0"
   createIntermediateGroups: true

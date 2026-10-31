@@ -106,7 +106,7 @@ struct HouseModel: View {
             .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
         }
         .accessibilityElement(children: interactive ? .contain : .ignore)
-        .accessibilityLabel("\(home.name): \(home.lightsLine)")
+        .accessibilityLabel("\(home.name) : \(home.lightsLine)")
     }
 
     private func roomCorners(_ r: HomeSnapshot.Room, _ iso: IsoProjection, inset: Double = 0) -> [CGPoint] {
@@ -348,7 +348,7 @@ struct HouseModel: View {
                     mark.frame(width: max(30, dot * 5), height: max(30, dot * 5)).contentShape(Circle())
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("\(l.name), \(l.on ? "on" : "off")")
+                .accessibilityLabel("\(l.name), \(l.on ? "allumé" : "éteint")")
                 .position(p)
             } else {
                 mark.position(p)

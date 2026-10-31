@@ -52,12 +52,12 @@ final class SettingsWindowController: NSWindowController {
         let tabs = NSTabViewController()
         tabs.tabStyle = .toolbar
         let panes: [(String, String, AnyView)] = [
-            ("General", "gearshape", AnyView(GeneralPane())),
-            ("Home", "house", AnyView(HomePane())),
-            ("Connections", "point.3.connected.trianglepath.dotted", AnyView(ConnectionsPane())),
-            ("Phone", "iphone", AnyView(PhonePane())),
-            ("AI Access", "sparkles", AnyView(AgentPane())),
-            ("About", "info.circle", AnyView(AboutPane())),
+            ("Général", "gearshape", AnyView(GeneralPane())),
+            ("Maison", "house", AnyView(HomePane())),
+            ("Connexions", "point.3.connected.trianglepath.dotted", AnyView(ConnectionsPane())),
+            ("Téléphone", "iphone", AnyView(PhonePane())),
+            ("Accès IA", "sparkles", AnyView(AgentPane())),
+            ("À propos", "info.circle", AnyView(AboutPane())),
         ]
         for (title, symbol, view) in panes {
             let host = NSHostingController(rootView: view.environmentObject(model))
@@ -120,27 +120,27 @@ private struct GeneralPane: View {
     var body: some View {
         Pane {
             Section {
-                Toggle("Open at Login", isOn: Binding(get: { model.openAtLogin == .on }, set: model.setOpenAtLogin))
+                Toggle("Ouvrir à la connexion", isOn: Binding(get: { model.openAtLogin == .on }, set: model.setOpenAtLogin))
                 if model.openAtLogin == .needsApproval {
                     LabeledContent {
-                        Button("Open Login Items…") { model.setOpenAtLogin(true) }
+                        Button("Ouvrir les éléments d’ouverture…") { model.setOpenAtLogin(true) }
                     } label: {
-                        Text("Waiting for your OK in System Settings → General → Login Items.")
+                        Text("En attente de votre accord dans Réglages Système → Général → Ouverture.")
                             .foregroundStyle(.secondary)
                     }
                 }
             } footer: {
-                Footnote("House Control starts with your Mac and waits in the menu bar.")
+                Footnote("House Control démarre avec votre Mac et attend dans la barre des menus.")
             }
             Section {
-                Toggle("Show the Island", isOn: Binding(get: { model.islandShown }, set: model.setIsland))
+                Toggle("Afficher l’île", isOn: Binding(get: { model.islandShown }, set: model.setIsland))
             } footer: {
-                Footnote("Lamps on, the AC and scenes at a glance, in the middle of the menu bar. Click it to open it up.")
+                Footnote("Les lampes allumées, la clim et les scènes d’un coup d’œil, au milieu de la barre des menus. Cliquez dessus pour l’ouvrir.")
             }
-            Section("Getting around") {
-                Tip(symbol: "cursorarrow.click", text: "Click the house in the menu bar for the panel.")
-                Tip(symbol: "contextualmenu.and.cursorarrow", text: "Right-click it for the menu: editor, phone pairing, AI Access.")
-                Tip(symbol: "command", text: "⌘, opens these settings from any House Control window.")
+            Section("Prise en main") {
+                Tip(symbol: "cursorarrow.click", text: "Cliquez sur la maison dans la barre des menus pour ouvrir le panneau.")
+                Tip(symbol: "contextualmenu.and.cursorarrow", text: "Clic droit dessus pour le menu : éditeur, jumelage du téléphone, accès IA.")
+                Tip(symbol: "command", text: "⌘, ouvre ces réglages depuis n’importe quelle fenêtre de House Control.")
             }
         }
     }
@@ -152,17 +152,17 @@ private struct HomePane: View {
     var body: some View {
         Pane {
             Section {
-                Picker("Floor plan", selection: Binding(get: { model.activePlan }, set: model.selectPlan)) {
+                Picker("Plan", selection: Binding(get: { model.activePlan }, set: model.selectPlan)) {
                     ForEach(model.plans) { Text($0.name).tag($0.id) }
                 }
                 .pickerStyle(.radioGroup)
             } footer: {
-                Footnote("Draw your own home in the editor, or load a plan file. The demos are simulated: nothing real switches.")
+                Footnote("Dessinez votre maison dans l’éditeur, ou chargez un fichier de plan. Les démos sont simulées : rien de réel ne s’allume.")
             }
             Section {
-                ActionRow(symbol: "pencil.and.ruler", title: "Edit Home…", detail: "Rooms, lamps, ACs, furniture and scenes", action: model.editHome)
-                ActionRow(symbol: "square.and.arrow.down", title: "Load Floor Plan…", detail: "A plan file from another Mac or a backup", action: model.loadPlan)
-                ActionRow(symbol: "folder", title: "Reveal Plan File", detail: "The plan as JSON, in the Finder", action: model.revealPlan)
+                ActionRow(symbol: "pencil.and.ruler", title: "Modifier la maison…", detail: "Pièces, lampes, climatiseurs, meubles et scènes", action: model.editHome)
+                ActionRow(symbol: "square.and.arrow.down", title: "Charger un plan…", detail: "Un fichier de plan venant d’un autre Mac ou d’une sauvegarde", action: model.loadPlan)
+                ActionRow(symbol: "folder", title: "Afficher le fichier du plan", detail: "Le plan au format JSON, dans le Finder", action: model.revealPlan)
             }
         }
     }
@@ -176,7 +176,7 @@ private struct ConnectionsPane: View {
             Section {
                 ForEach(model.connections) { connection in
                     LabeledContent {
-                        Button(connection.connected ? "Manage…" : "Connect…") { model.openConnection(connection.id) }
+                        Button(connection.connected ? "Gérer…" : "Connecter…") { model.openConnection(connection.id) }
                     } label: {
                         HStack(spacing: 10) {
                             Badge(symbol: connection.symbol, tint: connection.tint)
@@ -192,7 +192,7 @@ private struct ConnectionsPane: View {
                     }
                 }
             } footer: {
-                Footnote("Connections are set up in the editor, where you also link each lamp and AC to its real device. Home Assistant and Hue are shared with a paired phone.")
+                Footnote("Les connexions se configurent dans l’éditeur, où vous reliez aussi chaque lampe et chaque climatiseur à son appareil réel. Home Assistant et Hue sont partagés avec un téléphone jumelé.")
             }
         }
     }
@@ -205,15 +205,15 @@ private struct PhonePane: View {
         Pane {
             Section {
                 if model.phones.isEmpty {
-                    Label("No phone is connected right now", systemImage: "iphone.slash").foregroundStyle(.secondary)
+                    Label("Aucun téléphone n’est connecté pour l’instant", systemImage: "iphone.slash").foregroundStyle(.secondary)
                 } else {
                     ForEach(model.phones, id: \.self) { phone in
                         Label { Text(phone) } icon: { Image(systemName: "iphone").foregroundStyle(.green) }
                     }
                 }
-                ActionRow(symbol: "qrcode", title: "Pair Phone…", detail: "Show the code to scan with House Control on an Android phone or iPhone", action: model.pairPhone)
+                ActionRow(symbol: "qrcode", title: "Jumeler un téléphone…", detail: "Affiche le code à scanner avec House Control sur un téléphone Android ou un iPhone", action: model.pairPhone)
             } footer: {
-                Footnote("Paired, the phone gets this floor plan and its connections and keeps them in step with the Mac, whichever one you edit. A phone stays connected while its app is open.")
+                Footnote("Une fois jumelé, le téléphone reçoit ce plan et ses connexions, et les garde synchronisés avec le Mac, quel que soit celui que vous modifiez. Un téléphone reste connecté tant que son app est ouverte.")
             }
         }
     }
@@ -226,20 +226,20 @@ private struct AgentPane: View {
         Pane {
             Section {
                 LabeledContent {
-                    if model.aiLive { Button("Stop", role: .destructive, action: model.stopAgent) }
+                    if model.aiLive { Button("Arrêter", role: .destructive, action: model.stopAgent) }
                 } label: {
                     HStack(spacing: 10) {
                         Badge(symbol: "sparkles", tint: .purple)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("AI Access")
-                            Text(model.aiLive ? "Live: an assistant can run your home" : "Off")
+                            Text("Accès IA")
+                            Text(model.aiLive ? "Actif : un assistant peut piloter votre maison" : "Désactivé")
                                 .foregroundStyle(model.aiLive ? .green : .secondary).font(.callout)
                         }
                     }
                 }
-                ActionRow(symbol: "link", title: "Open AI Access…", detail: "The link and what an assistant may do", action: model.openAgent)
+                ActionRow(symbol: "link", title: "Ouvrir l’accès IA…", detail: "Le lien et ce qu’un assistant peut faire", action: model.openAgent)
             } footer: {
-                Footnote("A private link that lets an AI assistant such as Claude or ChatGPT see and switch your home, with the limits you choose. It ends when you stop it or quit House Control.")
+                Footnote("Un lien privé qui permet à un assistant IA comme Claude ou ChatGPT de voir et de piloter votre maison, dans les limites que vous choisissez. Il prend fin quand vous l’arrêtez ou quittez House Control.")
             }
         }
     }
@@ -257,22 +257,22 @@ private struct AboutPane: View {
                     Image(nsImage: NSApp.applicationIconImage).resizable().frame(width: 56, height: 56)
                     VStack(alignment: .leading, spacing: 3) {
                         Text("House Control").font(.title3.weight(.semibold))
-                        Text(version.isEmpty ? "Development build" : "Version \(version)\(build.isEmpty || build == version ? "" : " (\(build))")")
+                        Text(version.isEmpty ? "Version de développement" : "Version \(version)\(build.isEmpty || build == version ? "" : " (\(build))")")
                             .foregroundStyle(.secondary)
-                        Text("Your home as a live 3D model, in the menu bar.").foregroundStyle(.secondary).font(.callout)
+                        Text("Votre maison en 3D, en direct, dans la barre des menus.").foregroundStyle(.secondary).font(.callout)
                     }
                 }
                 .padding(.vertical, 4)
             }
             Section {
-                LinkRow(symbol: "globe", title: "Website", url: About.website)
-                LinkRow(symbol: "questionmark.circle", title: "Support", url: About.support)
-                LinkRow(symbol: "hand.raised", title: "Privacy Policy", url: About.privacy)
-                LinkRow(symbol: "shippingbox", title: "Source Code", url: About.source)
-                LinkRow(symbol: "at", title: "\(About.developer) on X", url: About.x)
+                LinkRow(symbol: "globe", title: "Site web", url: About.website)
+                LinkRow(symbol: "questionmark.circle", title: "Assistance", url: About.support)
+                LinkRow(symbol: "hand.raised", title: "Politique de confidentialité", url: About.privacy)
+                LinkRow(symbol: "shippingbox", title: "Code source", url: About.source)
+                LinkRow(symbol: "at", title: "\(About.developer) sur X", url: About.x)
             }
             Section {
-                ActionRow(symbol: "doc.text.magnifyingglass", title: "Reveal Device Log", detail: "What was sent to your devices, for a bug report", action: model.revealLog)
+                ActionRow(symbol: "doc.text.magnifyingglass", title: "Afficher le journal des appareils", detail: "Ce qui a été envoyé à vos appareils, pour signaler un bug", action: model.revealLog)
             }
         }
     }

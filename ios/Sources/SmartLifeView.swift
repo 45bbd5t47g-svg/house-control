@@ -69,7 +69,7 @@ struct SmartLifeView: View {
                 if await model.finishLogin(token: login.token, userCode: userCode) { return }
             }
             self.login = nil
-            problem = "The code expired before it was scanned. Show a new one."
+            problem = "Le code a expiré avant d’être scanné. Affichez-en un nouveau."
         }
     }
 
@@ -79,10 +79,10 @@ struct SmartLifeView: View {
         VStack(spacing: 16) {
             Card(padding: 16) {
                 VStack(alignment: .leading, spacing: 12) {
-                    Text("User Code")
+                    Text("Code utilisateur")
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(Theme.muted)
-                    TextField("", text: $userCode, prompt: Text("From the Smart Life app").foregroundStyle(Theme.faint))
+                    TextField("", text: $userCode, prompt: Text("Depuis l’app Smart Life").foregroundStyle(Theme.faint))
                         .font(.system(size: 20, weight: .medium, design: .monospaced))
                         .foregroundStyle(Theme.text)
                         .textInputAutocapitalization(.never)
@@ -95,7 +95,7 @@ struct SmartLifeView: View {
                         .background(Color.black.opacity(0.3), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(typing ? Theme.accent : Theme.line))
                     if !model.suggestedUserCode.isEmpty, userCode == model.suggestedUserCode {
-                        Label("Filled in from your computer", systemImage: "laptopcomputer")
+                        Label("Rempli depuis votre ordinateur", systemImage: "laptopcomputer")
                             .font(.system(size: 13))
                             .foregroundStyle(Theme.muted)
                     }
@@ -109,17 +109,17 @@ struct SmartLifeView: View {
                     .padding(.horizontal, 6)
             }
             Button(action: begin) {
-                if busy { ProgressView().tint(.white) } else { Label("Show sign-in code", systemImage: "qrcode") }
+                if busy { ProgressView().tint(.white) } else { Label("Afficher le code de connexion", systemImage: "qrcode") }
             }
             .buttonStyle(PrimaryButtonStyle())
             .disabled(busy || userCode.trimmingCharacters(in: .whitespaces).isEmpty)
 
             Card(padding: 16) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Label("Where is the User Code?", systemImage: "questionmark.circle")
+                    Label("Où trouver le code utilisateur ?", systemImage: "questionmark.circle")
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(Theme.text)
-                    Text("In the Smart Life (or Tuya Smart) app: **Me → Settings → Account and Security**, at the bottom of the list. No Tuya developer account is needed.")
+                    Text("Dans l’app Smart Life (ou Tuya Smart) : **Moi → Paramètres → Compte et sécurité**, en bas de la liste (« User Code »). Aucun compte développeur Tuya n’est nécessaire.")
                         .font(.system(size: 14))
                         .foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
@@ -153,8 +153,8 @@ struct SmartLifeView: View {
                     HStack(alignment: .top, spacing: 14) {
                         IconBadge(symbol: "laptopcomputer", tint: Theme.green)
                         VStack(alignment: .leading, spacing: 4) {
-                            Text("The code is on \(mac)").font(.system(size: 16.5, weight: .semibold)).foregroundStyle(Theme.text)
-                            Text("Switch to Smart Life on this iPhone, tap the scanner on its Home tab and point it at the computer's screen. The code stays there while you are away; come back here when you have confirmed.")
+                            Text("Le code est sur \(mac)").font(.system(size: 16.5, weight: .semibold)).foregroundStyle(Theme.text)
+                            Text("Passez à Smart Life sur cet iPhone, touchez le scanner dans l’onglet Accueil et visez l’écran de l’ordinateur. Le code y reste pendant votre absence ; revenez ici une fois la connexion confirmée.")
                                 .font(.system(size: 14)).foregroundStyle(Theme.muted)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -163,12 +163,12 @@ struct SmartLifeView: View {
             } else {
                 Card(padding: 16) {
                     VStack(alignment: .leading, spacing: 14) {
-                        Text("Scan it with Smart Life on this iPhone")
+                        Text("Scannez-le avec Smart Life sur cet iPhone")
                             .font(.system(size: 16.5, weight: .semibold)).foregroundStyle(Theme.text)
-                        step(1, "Save the code to Photos (below).")
-                        step(2, "In Smart Life tap **+** → **Scan**, then the **photo** icon, and pick the code.")
-                        step(3, "Confirm the login and come back here.")
-                        Text("Or show it on another screen: share it to a computer or tablet, or pair a Mac or PC and it appears there.")
+                        step(1, "Enregistrez le code dans Photos (ci-dessous).")
+                        step(2, "Dans Smart Life, touchez **+** → **Scanner**, puis l’icône **photo**, et choisissez le code.")
+                        step(3, "Confirmez la connexion et revenez ici.")
+                        Text("Ou affichez-le sur un autre écran : partagez-le vers un ordinateur ou une tablette, ou jumelez un Mac ou un PC et il y apparaîtra.")
                             .font(.system(size: 13.5)).foregroundStyle(Theme.faint)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -183,40 +183,40 @@ struct SmartLifeView: View {
                     .padding(18)
                     .frame(width: 250, height: 250)
                     .background(.white, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-                    .accessibilityLabel("Smart Life sign-in code")
+                    .accessibilityLabel("Code de connexion Smart Life")
             }
 
             HStack(spacing: 8) {
                 ProgressView().tint(Theme.muted).controlSize(.small)
-                Text("Waiting for you to confirm in Smart Life…")
+                Text("En attente de votre confirmation dans Smart Life…")
                     .font(.system(size: 14)).foregroundStyle(Theme.muted)
             }
 
             if !onMac, let png = QRCode.png(for: login.content, scale: 16) {
                 Button { save(png) } label: {
-                    Label(saved == true ? "Saved to Photos" : "Save code to Photos",
+                    Label(saved == true ? "Enregistré dans Photos" : "Enregistrer le code dans Photos",
                           systemImage: saved == true ? "checkmark.circle.fill" : "photo.badge.arrow.down")
                         .contentTransition(.symbolEffect(.replace))
                 }
                 .buttonStyle(PrimaryButtonStyle())
                 if saved == false {
-                    ProblemLabel(text: "House Control may not add to Photos. Allow it in Settings → Privacy & Security → Photos, or share the code instead.")
+                    ProblemLabel(text: "House Control n’a pas le droit d’ajouter à Photos. Autorisez-le dans Réglages → Confidentialité et sécurité → Photos, ou partagez plutôt le code.")
                 }
             }
 
             HStack(spacing: 10) {
                 if let png = QRCode.png(for: login.content, scale: 16) {
-                    ShareLink(item: QRImage(png: png), preview: SharePreview("Smart Life sign-in code")) {
-                        Label("Share code", systemImage: "square.and.arrow.up")
+                    ShareLink(item: QRImage(png: png), preview: SharePreview("Code de connexion Smart Life")) {
+                        Label("Partager le code", systemImage: "square.and.arrow.up")
                     }
                     .buttonStyle(SecondaryButtonStyle())
                 }
                 if !onMac, model.macName != nil {
-                    Button { onMac = model.showOnMac(login.content) } label: { Label("Show on computer", systemImage: "laptopcomputer") }
+                    Button { onMac = model.showOnMac(login.content) } label: { Label("Afficher sur l’ordinateur", systemImage: "laptopcomputer") }
                         .buttonStyle(SecondaryButtonStyle())
                 }
             }
-            Button("Cancel") {
+            Button("Annuler") {
                 _ = model.showOnMac(nil)
                 self.login = nil
                 saved = nil
@@ -272,17 +272,17 @@ struct SmartLifeView: View {
                 .foregroundStyle(Theme.green)
                 .symbolEffect(.bounce, value: model.smartLifeConnected)
                 .padding(.top, 50)
-            Text("Smart Life is connected")
+            Text("Smart Life est connecté")
                 .font(.system(size: 24, weight: .bold))
                 .foregroundStyle(Theme.text)
             Text(model.linkedDevices == 0
-                 ? "Now link the lamps and air conditioners of your plan to your devices: Settings → Devices, or in the editor."
-                 : "\(model.linkedDevices) device\(model.linkedDevices == 1 ? "" : "s") in your floor plan \(model.linkedDevices == 1 ? "is" : "are") now the real thing.")
+                 ? "Reliez maintenant les lampes et les climatiseurs de votre plan à vos appareils : Réglages → Appareils, ou dans l’éditeur."
+                 : "\(model.linkedDevices) appareil\(model.linkedDevices > 1 ? "s" : "") de votre plan \(model.linkedDevices > 1 ? "sont" : "est") désormais réel\(model.linkedDevices > 1 ? "s" : "").")
                 .font(.system(size: 15))
                 .foregroundStyle(Theme.muted)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 20)
-            Button("Done") {
+            Button("OK") {
                 model.showSettings = false
                 model.editorSheet = nil
             }
@@ -299,7 +299,7 @@ private struct QRImage: Transferable {
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .png) { $0.png }
-            .suggestedFileName("Smart Life sign-in code.png")
+            .suggestedFileName("Code de connexion Smart Life.png")
     }
 }
 #endif

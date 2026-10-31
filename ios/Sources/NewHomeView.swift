@@ -4,15 +4,15 @@ import SwiftUI
 struct NewHomeView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    @State private var name = "My home"
+    @State private var name = "Ma maison"
     @State private var template: String? = nil
     @State private var confirmReplace = false
     @FocusState private var typing: Bool
 
     private let templates: [(id: String?, title: String, detail: String, symbol: String)] = [
-        (nil, "One room", "Draw the rest yourself, or add your devices to it", "square.dashed"),
-        ("studio", "Studio layout", "3 rooms with furniture, to adapt", "square.split.bottomrightquarter.fill"),
-        ("home", "Apartment layout", "5 rooms with furniture, to adapt", "building.2.fill"),
+        (nil, "Une pièce", "Dessinez le reste vous-même, ou ajoutez-y vos appareils", "square.dashed"),
+        ("studio", "Disposition studio", "3 pièces meublées, à adapter", "square.split.bottomrightquarter.fill"),
+        ("home", "Disposition appartement", "5 pièces meublées, à adapter", "building.2.fill"),
     ]
 
     var body: some View {
@@ -20,9 +20,9 @@ struct NewHomeView: View {
             ScrollView {
                 VStack(spacing: 26) {
                     VStack(spacing: 10) {
-                        SectionTitle("Name")
+                        SectionTitle("Nom")
                         Card(padding: 16) {
-                            InputField(title: "What do you call it?", text: $name, prompt: "My home", focused: typing) {
+                            InputField(title: "Comment l’appelez-vous ?", text: $name, prompt: "Ma maison", focused: typing) {
                                 TextField("", text: $name)
                                     .textInputAutocapitalization(.words)
                                     .focused($typing)
@@ -31,7 +31,7 @@ struct NewHomeView: View {
                         }
                     }
                     VStack(spacing: 10) {
-                        SectionTitle("Start from")
+                        SectionTitle("Partir de")
                         Card {
                             ForEach(Array(templates.enumerated()), id: \.offset) { index, option in
                                 if index > 0 { RowDivider() }
@@ -55,19 +55,19 @@ struct NewHomeView: View {
                                 .accessibilityAddTraits(template == option.id ? .isSelected : [])
                             }
                         }
-                        Footnote(text: "The editor opens next: drag rooms and lamps with a finger, pinch to zoom. Lamps and air conditioners stay simulated until you link them to your real devices.")
+                        Footnote(text: "L’éditeur s’ouvre ensuite : faites glisser pièces et lampes du doigt, pincez pour zoomer. Les lampes et les climatiseurs restent simulés tant que vous ne les reliez pas à vos vrais appareils.")
                     }
                     Button {
                         if model.hasCustomPlan { confirmReplace = true } else { create() }
-                    } label: { Label("Create and edit", systemImage: "pencil.and.ruler.fill") }
+                    } label: { Label("Créer et modifier", systemImage: "pencil.and.ruler.fill") }
                         .buttonStyle(PrimaryButtonStyle())
                         .disabled(name.trimmingCharacters(in: .whitespaces).isEmpty)
-                        .confirmationDialog("Replace \(model.customPlanName ?? "your home")?", isPresented: $confirmReplace, titleVisibility: .visible) {
-                            Button("Replace", role: .destructive) { create() }
+                        .confirmationDialog("Remplacer \(model.customPlanName ?? "votre maison") ?", isPresented: $confirmReplace, titleVisibility: .visible) {
+                            Button("Remplacer", role: .destructive) { create() }
                         } message: {
                             Text(model.macName == nil
-                                 ? "This iPhone keeps one home of your own. Export the current one from the editor first if you want to keep it."
-                                 : "This iPhone keeps one home of your own, and \(model.macName ?? "your computer") gets the new one too.")
+                                 ? "Cet iPhone garde une seule maison à vous. Exportez d’abord l’actuelle depuis l’éditeur si vous voulez la conserver."
+                                 : "Cet iPhone garde une seule maison à vous, et \(model.macName ?? "votre ordinateur") reçoit aussi la nouvelle.")
                         }
                 }
                 .padding(.horizontal, 18)
@@ -77,11 +77,11 @@ struct NewHomeView: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .background(Theme.background)
-            .navigationTitle("New home")
+            .navigationTitle("Nouvelle maison")
             .navigationBarTitleDisplayMode(.inline)
             .toolbarBackground(Theme.background, for: .navigationBar)
             .toolbar {
-                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .cancellationAction) { Button("Annuler") { dismiss() } }
             }
         }
         .presentationBackground(Theme.background)

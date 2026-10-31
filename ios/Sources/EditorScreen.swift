@@ -28,7 +28,7 @@ struct EditorScreen: View {
                 }
                 .toolbar {
                     ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { model.editorSheet = nil }.fontWeight(.semibold)
+                        Button("OK") { model.editorSheet = nil }.fontWeight(.semibold)
                     }
                 }
             }
@@ -70,7 +70,7 @@ struct PlanFile: FileDocument {
 
     init(configuration: ReadConfiguration) throws {
         data = configuration.file.regularFileContents ?? Data()
-        name = "Home"
+        name = "Maison"
     }
 
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {

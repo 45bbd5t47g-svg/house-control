@@ -48,8 +48,8 @@ extension HomeSnapshot.Light {
     var level: Double { capabilities.contains("brightness") ? brightness : 1 }
 
     var stateText: String {
-        guard on else { return "Off" }
-        return capabilities.contains("brightness") ? "\(Int((brightness * 100).rounded()))%" : "On"
+        guard on else { return "Éteint" }
+        return capabilities.contains("brightness") ? "\(Int((brightness * 100).rounded())) %" : "Allumé"
     }
 }
 
@@ -64,7 +64,25 @@ extension HomeSnapshot.AC {
         }
     }
 
-    var modeName: String { mode.prefix(1).uppercased() + mode.dropFirst() }
+    var modeName: String {
+        switch mode {
+        case "cool": "Froid"
+        case "heat": "Chaud"
+        case "dry": "Déshum."
+        case "fan": "Ventilation"
+        case "auto": "Auto"
+        default: mode.prefix(1).uppercased() + mode.dropFirst()
+        }
+    }
+
+    var fanName: String {
+        switch fan {
+        case "low": "faible"
+        case "medium": "moyenne"
+        case "high": "forte"
+        default: fan
+        }
+    }
 
     var tint: Color {
         guard on else { return Palette.muted }
@@ -77,7 +95,7 @@ extension HomeSnapshot.AC {
     }
 
     var targetText: String { "\(Int(target))°" }
-    var roomText: String? { roomTemp.map { String(format: "%.1f°", $0) } }
+    var roomText: String? { roomTemp.map { String(format: "%.1f°", locale: Locale(identifier: "fr_FR"), $0) } }
 }
 
 extension HomeSnapshot.Scene {
@@ -95,7 +113,7 @@ extension HomeSnapshot.Scene {
 extension HomeSnapshot {
     /// "6 of 11 lights on", "All lights off".
     var lightsLine: String {
-        lightsOn == 0 ? "All lights off" : "\(lightsOn) of \(lights.count) \(lights.count == 1 ? "light" : "lights") on"
+        lightsOn == 0 ? "Tout est éteint" : "\(lightsOn)/\(lights.count) \(lightsOn > 1 ? "lumières allumées" : "lumière allumée")"
     }
 
     var climateLine: String? {
